@@ -3,27 +3,60 @@ const Quiz = require("../models/Quiz");
 // Get All Quiz Questions
 const getQuizQuestions = async (req, res) => {
     try {
+        const domain = req.query.category;
 
-       const quizzes = await Quiz.aggregate([
-    {
-        $sample: {
-            size: 10
+        let categories = [];
+
+        if (domain === "coding") {
+            categories = [
+                "Java",
+                "JavaScript",
+                "DBMS",
+                "Operating System",
+                "Computer Networks",
+                "HTML/CSS"
+            ];
         }
-    }
-]);
+
+        if (domain === "design") {
+            categories = [
+                "Design"
+            ];
+        }
+
+        if (domain === "communication") {
+            categories = [
+                "Communication"
+            ];
+        }
+
+        const filter = categories.length > 0
+            ? {
+                category: {
+                    $in: categories
+                }
+            }
+            : {};
+
+        const quizzes = await Quiz.aggregate([
+            {
+                $match: filter
+            },
+            {
+                $sample: {
+                    size: 10
+                }
+            }
+        ]);
 
         res.status(200).json(quizzes);
 
     } catch (error) {
-
         res.status(500).json({
             message: error.message
         });
-
     }
 };
-
-// Add New Quiz Question
 const addQuizQuestion = async (req, res) => {
 
     try {

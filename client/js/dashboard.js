@@ -1,167 +1,193 @@
-// ==========================
-// Check JWT Token
-// ==========================
+const STATS_API = "http://localhost:5000/api/attempts/stats";
+const ATTEMPTS_API = "http://localhost:5000/api/attempts";
 
-const token = localStorage.getItem("token");
+window.addEventListener("load", () => {
+    loadDashboard();
+});
 
-if (!token) {
-    alert("Please login first!");
-    window.location.href = "login.html";
+async function loadDashboard() {
+    await loadStats();
+    await loadRecentAttempts();
 }
 
-// ==========================
-// Load Logged In User
-// ==========================
+async function loadStats() {
+    try {
+        const response = await fetch(STATS_API);
 
-const user = JSON.parse(localStorage.getItem("user"));
+        if (!response.ok) {
+            throw new Error("Failed to load dashboard statistics");
+        }
 
-if (user) {
-
-    document.getElementById("welcomeName").textContent = user.name;
-
-    document.getElementById("userName").textContent = user.name;
-
-    document.getElementById("userEmail").textContent = user.email;
-
-    document.getElementById("userAvatar").textContent =
-        user.name.charAt(0).toUpperCase();
-
-}
-
-// ==========================
-// Load Dashboard Data
-// ==========================
-
-function loadDashboardData() {
-
-    const results =
-        JSON.parse(localStorage.getItem("quizResults")) || [];
-
-    if (results.length > 0) {
-
-        const totalQuizzes = results.length;
-
-        const avgScore = Math.round(
-            results.reduce((sum, r) => sum + r.percent, 0) /
-            totalQuizzes
-        );
+        const stats = await response.json();
 
         document.getElementById("quizzesTaken").textContent =
-            totalQuizzes;
+            stats.quizzesTaken;
 
         document.getElementById("averageScore").textContent =
-            avgScore + "%";
+            `${stats.averageScore}%`;
 
         document.getElementById("overallScore").textContent =
-            avgScore + "%";
+            `${stats.averageScore}%`;
 
-        const domainScores = {};
+        document.getElementById("totalTime").textContent =
+            formatTotalTime(stats.totalTime);
 
-        results.forEach((r) => {
+        document.getElementById("badgesEarned").textContent =
+            calculateBadges(stats.averageScore, stats.quizzesTaken);
 
-            if (!domainScores[r.domain]) {
+    } catch (error) {
+        console.error("Dashboard stats error:", error);
+    }
+}
 
-                domainScores[r.domain] = [];
+async function loadRecentAttempts() {
+    try {
+        const response = await fetch(ATTEMPTS_API);
 
-            }
-
-            domainScores[r.domain].push(r.percent);
-
-        });
-
-        if (domainScores["coding"]) {
-
-            const codingAvg = Math.round(
-
-                domainScores["coding"].reduce(
-                    (a, b) => a + b,
-                    0
-                ) / domainScores["coding"].length
-
-            );
-
-            document.getElementById(
-                "codingPercent"
-            ).textContent = codingAvg + "%";
-
-            document.getElementById(
-                "codingProgress"
-            ).style.width = codingAvg + "%";
-
+        if (!response.ok) {
+            throw new Error("Failed to load quiz history");
         }
 
-        if (domainScores["design"]) {
+        const attempts = await response.json();
 
-            const designAvg = Math.round(
+        displayRecentActivity(attempts);
 
-                domainScores["design"].reduce(
-                    (a, b) => a + b,
-                    0
-                ) / domainScores["design"].length
+    } catch (error) {
+        console.error("Quiz history error:", error);
+    }
+}
 
-            );
+function displayRecentActivity(attempts) {
 
-            document.getElementById(
-                "designPercent"
-            ).textContent = designAvg + "%";
+    const timeline = document.getElementById("activityTimeline");
 
-            document.getElementById(
-                "designProgress"
-            ).style.width = designAvg + "%";
-
-        }
-
-        if (domainScores["communication"]) {
-
-            const commAvg = Math.round(
-
-                domainScores["communication"].reduce(
-                    (a, b) => a + b,
-                    0
-                ) / domainScores["communication"].length
-
-            );
-
-            document.getElementById(
-                "commPercent"
-            ).textContent = commAvg + "%";
-
-            document.getElementById(
-                "commProgress"
-            ).style.width = commAvg + "%";
-
-        }
-
+    if (!timeline) {
+        return;
     }
 
+    timeline.innerHTML = "";
+
+    if (attempts.length === 0) {
+
+        timeline.innerHTML = `
+            <div class="activity-item">
+                <div>
+                    <div class="activity-title">
+                        No quiz attempts yet
+                    </div>
+
+                    <div class="activity-meta">
+                        Take your first quiz to start tracking your progress.
+                    </div>
+                </div>
+            </div>
+        `;
+
+        return;
+    }
+
+    attempts.slice(0, 5).forEach((attempt) => {
+
+        const item = document.createElement("div");
+
+        item.className = "activity-item";
+
+        item.innerHTML = `
+            <div class="activity-dot ${getCategoryClass(attempt.category)}"></div>
+
+            <div>
+                <div class="activity-title">
+                    Completed ${attempt.category} Quiz
+                </div>
+
+                <div class="activity-meta">
+                    Score: ${attempt.percent}% • ${formatDate(attempt.createdAt)}
+                </div>
+            </div>
+        `;
+
+        timeline.appendChild(item);
+    });
 }
 
-loadDashboardData();
+function formatDate(dateString) {
 
-// ==========================
-// Logout
-// ==========================
+    const date = new Date(dateString);
 
-function logout() {
+    const now = new Date();
 
-    localStorage.removeItem("token");
+    const difference = Math.floor((now - date) / 1000);
 
-    localStorage.removeItem("user");
+    if (difference < 60) {
+        return "just now";
+    }
 
-    alert("Logged out successfully!");
+    if (difference < 3600) {
+        return `${Math.floor(difference / 60)} minutes ago`;
+    }
 
-    window.location.href = "login.html";
+    if (difference < 86400) {
+        return `${Math.floor(difference / 3600)} hours ago`;
+    }
 
+    if (difference < 604800) {
+        return `${Math.floor(difference / 86400)} days ago`;
+    }
+
+    return date.toLocaleDateString();
 }
 
-// ==========================
-// Sidebar
-// ==========================
+function formatTotalTime(seconds) {
 
-function toggleSidebar() {
+    if (!seconds || seconds <= 0) {
+        return "0m";
+    }
 
-    document
-        .getElementById("sidebar")
-        .classList.toggle("active");
+    const minutes = Math.floor(seconds / 60);
 
+    if (minutes < 60) {
+        return `${minutes}m`;
+    }
+
+    const hours = Math.floor(minutes / 60);
+
+    const remainingMinutes = minutes % 60;
+
+    return `${hours}h ${remainingMinutes}m`;
+}
+
+function calculateBadges(averageScore, quizzesTaken) {
+
+    let badges = 0;
+
+    if (quizzesTaken >= 1) {
+        badges++;
+    }
+
+    if (averageScore >= 70) {
+        badges++;
+    }
+
+    if (averageScore >= 90) {
+        badges++;
+    }
+
+    return badges;
+}
+function getCategoryClass(category) {
+    if (!category) {
+        return "coding-dot";
+    }
+
+    const normalizedCategory = category.toLowerCase();
+
+    if (normalizedCategory === "design") {
+        return "design-dot";
+    }
+
+    if (normalizedCategory === "communication") {
+        return "comm-dot";
+    }
+
+    return "coding-dot";
 }

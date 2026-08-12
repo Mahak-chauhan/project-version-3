@@ -4,6 +4,7 @@ const dotenv = require("dotenv");
 const connectDB = require("./db");
 const authRoutes = require("./routes/authRoutes");
 const quizRoutes = require("./routes/quizRoutes");
+const attemptRoutes = require("./routes/attemptRoutes");
 dotenv.config();
 
 const app = express();
@@ -18,7 +19,7 @@ app.use(express.json());
 
 app.use("/api/auth", authRoutes);
 app.use("/api/quiz", quizRoutes);
-
+app.use("/api/attempts", attemptRoutes);
 
 app.get("/", (req, res) => {
     res.send("🚀 SkillSync Backend is Running...");
