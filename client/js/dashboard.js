@@ -33,7 +33,10 @@ async function loadStats() {
             formatTotalTime(stats.totalTime);
 
         document.getElementById("badgesEarned").textContent =
-            calculateBadges(stats.averageScore, stats.quizzesTaken);
+            calculateBadges(
+                stats.averageScore,
+                stats.quizzesTaken
+            );
 
     } catch (error) {
         console.error("Dashboard stats error:", error);
@@ -51,6 +54,9 @@ async function loadRecentAttempts() {
         const attempts = await response.json();
 
         displayRecentActivity(attempts);
+
+        // NEW: Update skill cards
+        updateSkillCards(attempts);
 
     } catch (error) {
         console.error("Quiz history error:", error);
@@ -110,32 +116,117 @@ function displayRecentActivity(attempts) {
     });
 }
 
+/* =========================================
+   DYNAMIC SKILL CARDS
+========================================= */
+
+function updateSkillCards(attempts) {
+
+    const codingScore = getBestScore(attempts, "coding");
+    const designScore = getBestScore(attempts, "design");
+    const communicationScore =
+        getBestScore(attempts, "communication");
+
+    updateSkill(
+        "codingProgress",
+        "codingPercent",
+        codingScore
+    );
+
+    updateSkill(
+        "designProgress",
+        "designPercent",
+        designScore
+    );
+
+    updateSkill(
+        "commProgress",
+        "commPercent",
+        communicationScore
+    );
+}
+
+function getBestScore(attempts, category) {
+
+    const categoryAttempts = attempts.filter(
+        (attempt) =>
+            attempt.category &&
+            attempt.category.toLowerCase() === category
+    );
+
+    if (categoryAttempts.length === 0) {
+        return 0;
+    }
+
+    return Math.max(
+        ...categoryAttempts.map(
+            (attempt) => attempt.percent
+        )
+    );
+}
+
+function updateSkill(
+    progressId,
+    percentId,
+    score
+) {
+
+    const progressBar =
+        document.getElementById(progressId);
+
+    const percentText =
+        document.getElementById(percentId);
+
+    if (progressBar) {
+        progressBar.style.width = `${score}%`;
+    }
+
+    if (percentText) {
+        percentText.textContent = `${score}%`;
+    }
+}
+
+/* =========================================
+   DATE FORMAT
+========================================= */
+
 function formatDate(dateString) {
 
     const date = new Date(dateString);
 
     const now = new Date();
 
-    const difference = Math.floor((now - date) / 1000);
+    const difference =
+        Math.floor((now - date) / 1000);
 
     if (difference < 60) {
         return "just now";
     }
 
     if (difference < 3600) {
-        return `${Math.floor(difference / 60)} minutes ago`;
+        return `${Math.floor(
+            difference / 60
+        )} minutes ago`;
     }
 
     if (difference < 86400) {
-        return `${Math.floor(difference / 3600)} hours ago`;
+        return `${Math.floor(
+            difference / 3600
+        )} hours ago`;
     }
 
     if (difference < 604800) {
-        return `${Math.floor(difference / 86400)} days ago`;
+        return `${Math.floor(
+            difference / 86400
+        )} days ago`;
     }
 
     return date.toLocaleDateString();
 }
+
+/* =========================================
+   TOTAL TIME
+========================================= */
 
 function formatTotalTime(seconds) {
 
@@ -143,20 +234,30 @@ function formatTotalTime(seconds) {
         return "0m";
     }
 
-    const minutes = Math.floor(seconds / 60);
+    const minutes =
+        Math.floor(seconds / 60);
 
     if (minutes < 60) {
         return `${minutes}m`;
     }
 
-    const hours = Math.floor(minutes / 60);
+    const hours =
+        Math.floor(minutes / 60);
 
-    const remainingMinutes = minutes % 60;
+    const remainingMinutes =
+        minutes % 60;
 
     return `${hours}h ${remainingMinutes}m`;
 }
 
-function calculateBadges(averageScore, quizzesTaken) {
+/* =========================================
+   BADGES
+========================================= */
+
+function calculateBadges(
+    averageScore,
+    quizzesTaken
+) {
 
     let badges = 0;
 
@@ -174,18 +275,28 @@ function calculateBadges(averageScore, quizzesTaken) {
 
     return badges;
 }
+
+/* =========================================
+   ACTIVITY CATEGORY
+========================================= */
+
 function getCategoryClass(category) {
+
     if (!category) {
         return "coding-dot";
     }
 
-    const normalizedCategory = category.toLowerCase();
+    const normalizedCategory =
+        category.toLowerCase();
 
     if (normalizedCategory === "design") {
         return "design-dot";
     }
 
-    if (normalizedCategory === "communication") {
+    if (
+        normalizedCategory ===
+        "communication"
+    ) {
         return "comm-dot";
     }
 

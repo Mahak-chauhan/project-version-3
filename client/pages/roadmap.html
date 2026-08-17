@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Learning Roadmap - SkillSync</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
@@ -125,46 +125,6 @@
         </div>
     </footer>
 
-    <script src="app.js"></script>
-    <script>
-        // Category card click handlers - run after app.js loads
-        document.addEventListener('DOMContentLoaded', function() {
-            // Add click handlers for category cards
-            const categoryCards = document.querySelectorAll('.category-card');
-            if (categoryCards.length > 0) {
-                categoryCards.forEach(card => {
-                    card.addEventListener('click', function() {
-                        const category = this.dataset.category;
-                        const categorySelect = document.getElementById('categorySelect');
-                        const skillSelect = document.getElementById('skillSelect');
-                        
-                        if (categorySelect) {
-                            categorySelect.value = category;
-                            
-                            // Trigger change event to populate skills
-                            const event = new Event('change');
-                            categorySelect.dispatchEvent(event);
-                            
-                            // Enable skill select
-                            if (skillSelect) {
-                                skillSelect.disabled = false;
-                            }
-                            
-                            // Hide quick access and scroll to selector
-                            const quickAccess = document.getElementById('quickAccess');
-                            const skillSelector = document.querySelector('.skill-selector');
-                            if (quickAccess) quickAccess.style.display = 'none';
-                            if (skillSelector) skillSelector.scrollIntoView({ behavior: 'smooth' });
-                        }
-                    });
-                });
-            }
-            
-            // Check authentication
-            if (!localStorage.getItem('isLoggedIn')) {
-                window.location.href = 'login.html';
-            }
-        });
-    </script>
+    <script src="../js/roadmap.js"></script>
 </body>
 </html>

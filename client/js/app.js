@@ -1128,4 +1128,4 @@ function performSearch(query) {
             </div>
         </div>
     `).join('');}
-}
+
