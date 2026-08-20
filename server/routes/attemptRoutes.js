@@ -8,10 +8,19 @@ const {
     getQuizStats
 } = require("../controllers/attemptController");
 
-router.post("/", saveQuizAttempt);
+const protect = require("../middleware/authMiddleware");
 
-router.get("/", getQuizAttempts);
 
-router.get("/stats", getQuizStats);
+// Save quiz attempt
+router.post("/", protect, saveQuizAttempt);
+
+
+// Get logged-in user's attempts
+router.get("/", protect, getQuizAttempts);
+
+
+// Get logged-in user's statistics
+router.get("/stats", protect, getQuizStats);
+
 
 module.exports = router;

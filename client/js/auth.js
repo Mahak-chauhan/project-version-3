@@ -78,21 +78,28 @@ if (loginForm) {
 
             if (response.ok) {
 
+                // Save JWT token
                 localStorage.setItem(
                     "token",
                     data.token
                 );
 
+
+                // Save user information
                 localStorage.setItem(
                     "user",
                     JSON.stringify(data.user)
                 );
 
+
+                // Existing SkillSync authentication
                 localStorage.setItem(
                     "isLoggedIn",
                     "true"
                 );
 
+
+                // Save email for existing dashboard logic
                 localStorage.setItem(
                     "userEmail",
                     data.user?.email || email
@@ -245,9 +252,7 @@ if (registerForm) {
             }
 
 
-            // ======================================
-            // SEND REGISTER REQUEST
-            // ======================================
+            // Register with backend
 
             try {
 
@@ -273,10 +278,6 @@ if (registerForm) {
                 const data =
                     await response.json();
 
-
-                // ==================================
-                // SUCCESS
-                // ==================================
 
                 if (response.ok) {
 
@@ -397,4 +398,29 @@ function socialLogin(provider) {
         " login is not implemented yet."
     );
 
+}
+
+
+// ==========================================
+// LOGOUT
+// ==========================================
+
+function logout() {
+
+    // Remove authentication data
+    localStorage.removeItem("token");
+
+    // Remove logged-in user
+    localStorage.removeItem("user");
+
+    // Remove old authentication flag
+    localStorage.removeItem("isLoggedIn");
+
+    // Remove stored email
+    localStorage.removeItem("userEmail");
+
+
+    // Return to login page
+    window.location.href =
+        "login.html";
 }

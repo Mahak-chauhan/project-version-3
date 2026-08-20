@@ -1,549 +1,32 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
     <title>PDF Question Generator - SkillSync</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/style.css">
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap"
+          rel="stylesheet">
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <script>pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
-</head>
-<body>
-    <!-- Navigation -->
-    <nav class="navbar">
-        <div class="container">
-            <a href="index.html" class="logo">SkillSync</a>
-            <div class="nav-links">
-                <a href="index.html">Home</a>
-                <a href="dashboard.html">Dashboard</a>
-                <a href="quiz.html" class="btn-primary">Take Quiz</a>
-            </div>
-            <button class="hamburger" aria-label="Menu" onclick="toggleMenu()">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-        </div>
-    </nav>
-
-    <!-- PDF Question Generator Section -->
-    <section class="pdf-analyzer-section">
-        <div class="container">
-            <h1 class="page-title">PDF Question Paper Generator</h1>
-            
-
-            <!-- Settings Panel -->
-            <div class="settings-panel">
-            <div class="settings-header">
-                <h3>⚙️ Question Configuration</h3>
-            </div>
-                <div class="settings-grid">
-                    <div class="setting-item">
-                        <label>Easy Questions</label>
-                        <input type="number" id="numEasy" min="1" max="15" value="5">
-                        <span class="marks-badge">2 marks each</span>
-                    </div>
-                    <div class="setting-item">
-                        <label>Medium Questions</label>
-                        <input type="number" id="numMedium" min="1" max="15" value="5">
-                        <span class="marks-badge">5 marks each</span>
-                    </div>
-                    <div class="setting-item">
-                        <label>Hard Questions</label>
-                        <input type="number" id="numHard" min="1" max="10" value="3">
-                        <span class="marks-badge">10 marks each</span>
-                    </div>
-                </div>
-                <div class="total-stats">
-                    <div class="stat">
-                        <span class="stat-label">Total Questions</span>
-                        <span class="stat-value" id="totalQuestions">13</span>
-                    </div>
-                    <div class="stat">
-                        <span class="stat-label">Total Marks</span>
-                        <span class="stat-value" id="totalMarks">55</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Upload Area -->
-            <div class="pdf-upload-area" id="uploadArea">
-                <div class="upload-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-                </div>
-                <h3>Drop your PDF here</h3>
-                <p>Upload any educational PDF document (textbook, notes, articles)</p>
-                <input type="file" id="pdfInput" accept=".pdf" style="display: none;">
-                <button class="btn-primary" onclick="document.getElementById('pdfInput').click()">Select PDF</button>
-                <p class="upload-hint">Supported format: PDF</p>
-            </div>
-
-            <!-- File Info -->
-            <div class="file-info" id="fileInfo" style="display: none;">
-                <div class="file-details">
-                    <span class="file-name" id="fileName">document.pdf</span>
-                    <span class="file-size" id="fileSize">0 KB</span>
-                </div>
-                <button class="btn-secondary" onclick="resetPdfAnalyzer()">Change File</button>
-            </div>
-
-            <!-- Generate Button -->
-            <div class="generate-section" id="generateSection" style="display: none;">
-                <button class="btn-primary generate-btn" onclick="generateQuestions()">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                    🎯 Generate Question Paper
-                </button>
-            </div>
-
-            <!-- Loading State -->
-            <div class="pdf-loading" id="pdfLoading" style="display: none;">
-                <div class="loading-spinner"></div>
-                <h3 id="loadingText">Processing PDF...</h3>
-                <div class="progress-bar-container">
-                    <div class="progress-bar-fill" id="progressFill" style="width: 0%;"></div>
-                </div>
-                <p id="progressStatus">Please wait while we analyze your document</p>
-            </div>
-
-            <!-- Results Section -->
-            <div class="pdf-results" id="pdfResults" style="display: none;">
-                <!-- Question Tabs -->
-                <div class="questions-tabs">
-                    <button class="tab-btn active" onclick="showTab('easy')">📗 Easy</button>
-                    <button class="tab-btn" onclick="showTab('medium')">📘 Medium</button>
-                    <button class="tab-btn" onclick="showTab('hard')">📕 Hard</button>
-                    <button class="tab-btn" onclick="showTab('full')">📄 Full Paper</button>
-                </div>
-
-                <!-- Easy Questions -->
-                <div class="questions-container" id="easy-questions">
-                    <h3>Easy Questions (2 marks each)</h3>
-                    <div class="questions-list" id="easyList"></div>
-                </div>
-
-                <!-- Medium Questions -->
-                <div class="questions-container" id="medium-questions" style="display: none;">
-                    <h3>Medium Questions (5 marks each)</h3>
-                    <div class="questions-list" id="mediumList"></div>
-                </div>
-
-                <!-- Hard Questions -->
-                <div class="questions-container" id="hard-questions" style="display: none;">
-                    <h3>Hard Questions (10 marks each)</h3>
-                    <div class="questions-list" id="hardList"></div>
-                </div>
-
-                <!-- Full Paper -->
-                <div class="questions-container" id="full-questions" style="display: none;">
-                    <h3>Full Question Paper</h3>
-                    <textarea id="fullPaper" readonly></textarea>
-                    <button class="btn-primary download-btn" onclick="downloadPaper()">
-                        📥 Download Question Paper
-                    </button>
-                </div>
-
-                <div class="results-actions">
-                    <button class="btn-secondary" onclick="resetPdfAnalyzer()">Generate New Paper</button>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container">
-            <div class="footer-bottom">
-                <p>&copy; 2024 SkillSync. All rights reserved.</p>
-            </div>
-        </div>
-    </footer>
-
-    <script src="app.js"></script>
-    <script>
-        const pdfInput = document.getElementById('pdfInput');
-        const uploadArea = document.getElementById('uploadArea');
-        const fileInfo = document.getElementById('fileInfo');
-        const generateSection = document.getElementById('generateSection');
-        const pdfLoading = document.getElementById('pdfLoading');
-        const pdfResults = document.getElementById('pdfResults');
-        
-        let pdfText = '';
-        let generatedQuestions = { easy: [], medium: [], hard: [] };
-        let currentFileName = '';
-
-        // Update totals when settings change
-        document.getElementById('numEasy').addEventListener('input', updateTotals);
-        document.getElementById('numMedium').addEventListener('input', updateTotals);
-        document.getElementById('numHard').addEventListener('input', updateTotals);
-
-        function updateTotals() {
-            const easy = parseInt(document.getElementById('numEasy').value) || 0;
-            const medium = parseInt(document.getElementById('numMedium').value) || 0;
-            const hard = parseInt(document.getElementById('numHard').value) || 0;
-            
-            document.getElementById('totalQuestions').textContent = easy + medium + hard;
-            document.getElementById('totalMarks').textContent = easy * 2 + medium * 5 + hard * 10;
-        }
-
-        pdfInput.addEventListener('change', handlePdfUpload);
-
-        uploadArea.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            uploadArea.classList.add('drag-over');
-        });
-
-        uploadArea.addEventListener('dragleave', () => {
-            uploadArea.classList.remove('drag-over');
-        });
-
-        uploadArea.addEventListener('drop', (e) => {
-            e.preventDefault();
-            uploadArea.classList.remove('drag-over');
-            const files = e.dataTransfer.files;
-            if (files.length > 0 && files[0].type === 'application/pdf') {
-                processPdfFile(files[0]);
-            } else {
-                alert('Please upload a PDF file');
-            }
-        });
-
-        function handlePdfUpload(e) {
-            const file = e.target.files[0];
-            if (file) {
-                processPdfFile(file);
-            }
-        }
-
-        async function processPdfFile(file) {
-            uploadArea.style.display = 'none';
-            pdfLoading.style.display = 'block';
-            updateProgress(10, 'Reading PDF file...');
-
-            try {
-                const arrayBuffer = await file.arrayBuffer();
-                const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
-                
-                currentFileName = file.name.replace('.pdf', '');
-                document.getElementById('fileName').textContent = file.name;
-                const sizeKB = Math.round(file.size / 1024);
-                document.getElementById('fileSize').textContent = `${sizeKB} KB • ${pdf.numPages} pages`;
-                
-                updateProgress(30, 'Extracting text from pages...');
-                
-                // Extract text from all pages
-                pdfText = '';
-                for (let i = 1; i <= pdf.numPages; i++) {
-                    const progress = 30 + (i / pdf.numPages) * 30;
-                    updateProgress(progress, `Extracting text from page ${i}/${pdf.numPages}...`);
-                    
-                    const page = await pdf.getPage(i);
-                    const textContent = await page.getTextContent();
-                    const pageText = textContent.items.map(item => item.str).join(' ');
-                    pdfText += pageText + ' ';
-                }
-                
-                pdfText = pdfText.trim();
-                const wordCount = pdfText.split(/\s+/).filter(w => w.length > 0).length;
-                
-                updateProgress(80, `Extracted ${wordCount} words from PDF`);
-                
-                setTimeout(() => {
-                    pdfLoading.style.display = 'none';
-                    fileInfo.style.display = 'flex';
-                    generateSection.style.display = 'block';
-                }, 500);
-                
-            } catch (error) {
-                console.error('Error processing PDF:', error);
-                alert('Error processing PDF. Please try again.');
-                resetPdfAnalyzer();
-            }
-        }
-
-        function updateProgress(percent, status) {
-            document.getElementById('progressFill').style.width = percent + '%';
-            document.getElementById('progressStatus').textContent = status;
-        }
-
-        // Extract meaningful sentences from text
-        function extractSentences(text) {
-            // Split by common sentence endings
-            const sentences = text.split(/[.!?]+/);
-            
-            // Clean and filter sentences
-            const cleanSentences = [];
-            for (let sent of sentences) {
-                sent = sent.trim();
-                // Keep sentences that are between 10 and 200 characters
-                if (sent.length > 10 && sent.length < 200 && sent !== sent.toUpperCase()) {
-                    cleanSentences.push(sent);
-                }
-            }
-            
-            return cleanSentences;
-        }
-
-        // Generate questions using rule-based approach
-        function generateQuestionsRuleBased(sentences, numEasy, numMedium, numHard) {
-            const questions = {
-                easy: [],
-                medium: [],
-                hard: []
-            };
-
-            // Check if we have enough sentences
-            const totalNeeded = numEasy + numMedium + numHard;
-            if (sentences.length < totalNeeded) {
-                console.warn(`Only found ${sentences.length} suitable sentences. Adjusting counts.`);
-            }
-
-            // Generate Easy Questions (What, Who, When - 2 marks)
-            const easyTemplates = [
-                (s) => s.toLowerCase().includes('is') ? `What ${s.toLowerCase().split('is')[1].trim()}?` : null,
-                (s) => s.toLowerCase().includes('are') ? `What ${s.toLowerCase().split('are')[1].trim()}?` : null,
-                (s) => s.toLowerCase().includes('was') ? `What ${s.toLowerCase().split('was')[1].trim()}?` : null,
-                (s) => `What can you tell about: ${s.substring(0, 50)}...?`
-            ];
-
-            for (let i = 0; i < Math.min(numEasy, sentences.length); i++) {
-                const sentence = sentences[i];
-                let question = null;
-                
-                for (let template of easyTemplates) {
-                    question = template(sentence);
-                    if (question) break;
-                }
-                
-                if (!question) {
-                    question = `What can you tell about: ${sentence.substring(0, 50)}...?`;
-                }
-
-                questions.easy.push({
-                    question: question.charAt(0).toUpperCase() + question.slice(1),
-                    context: sentence,
-                    marks: 2,
-                    type: 'Definition/Recall'
-                });
-            }
-
-            // Generate Medium Questions (How, Why, Explain - 5 marks)
-            const mediumTemplates = [
-                (s, i) => `Explain the concept mentioned in: ${s.substring(0, 60)}...`,
-                (s, i) => `How does this relate to the topic: ${s.substring(0, 60)}...?`,
-                (s, i) => `Why is the following important: ${s.substring(0, 60)}...?`
-            ];
-
-            for (let i = 0; i < Math.min(numMedium, sentences.length - numEasy); i++) {
-                const sentence = sentences[numEasy + i];
-                const template = mediumTemplates[i % mediumTemplates.length];
-                
-                questions.medium.push({
-                    question: template(sentence, i),
-                    context: sentence,
-                    marks: 5,
-                    type: 'Explanation/Application'
-                });
-            }
-
-            // Generate Hard Questions (Analyze, Evaluate, Compare - 10 marks)
-            const hardTemplates = [
-                (s) => `Analyze and evaluate: ${s.substring(0, 70)}...`,
-                (s) => `Compare and contrast the concepts in: ${s.substring(0, 70)}...`,
-                (s) => `Critically examine: ${s.substring(0, 70)}...`
-            ];
-
-            for (let i = 0; i < Math.min(numHard, sentences.length - numEasy - numMedium); i++) {
-                const sentence = sentences[numEasy + numMedium + i];
-                const template = hardTemplates[i % hardTemplates.length];
-                
-                questions.hard.push({
-                    question: template(sentence),
-                    context: sentence,
-                    marks: 10,
-                    type: 'Analysis/Evaluation'
-                });
-            }
-
-            return questions;
-        }
-
-        function generateQuestions() {
-            const numEasy = parseInt(document.getElementById('numEasy').value);
-            const numMedium = parseInt(document.getElementById('numMedium').value);
-            const numHard = parseInt(document.getElementById('numHard').value);
-
-            generateSection.style.display = 'none';
-            pdfLoading.style.display = 'block';
-
-            setTimeout(() => {
-                updateProgress(85, 'Generating questions...');
-                
-                // Extract sentences from PDF text
-                const sentences = extractSentences(pdfText);
-                
-                // Generate questions
-                generatedQuestions = generateQuestionsRuleBased(sentences, numEasy, numMedium, numHard);
-                
-                updateProgress(100, 'Questions generated successfully!');
-                
-                setTimeout(() => {
-                    displayQuestions();
-                }, 500);
-            }, 1000);
-        }
-
-        function displayQuestions() {
-            pdfLoading.style.display = 'none';
-            pdfResults.style.display = 'block';
-
-            // Display Easy questions
-            const easyList = document.getElementById('easyList');
-            easyList.innerHTML = '';
-            generatedQuestions.easy.forEach((q, i) => {
-                easyList.innerHTML += `
-                    <div class="question-card">
-                        <div class="question-header">
-                            <span class="question-num">Q${i + 1}</span>
-                            <span class="marks">${q.marks} marks</span>
-                        </div>
-                        <h4 class="question-text">${q.question}</h4>
-                        <p class="question-type">Type: ${q.type}</p>
-                        <div class="context-box">
-                            <strong>Reference:</strong> ${q.context}
-                        </div>
-                    </div>
-                `;
-            });
-
-            // Display Medium questions
-            const mediumList = document.getElementById('mediumList');
-            mediumList.innerHTML = '';
-            generatedQuestions.medium.forEach((q, i) => {
-                mediumList.innerHTML += `
-                    <div class="question-card">
-                        <div class="question-header">
-                            <span class="question-num">Q${i + 1}</span>
-                            <span class="marks">${q.marks} marks</span>
-                        </div>
-                        <h4 class="question-text">${q.question}</h4>
-                        <p class="question-type">Type: ${q.type}</p>
-                        <div class="context-box">
-                            <strong>Reference:</strong> ${q.context}
-                        </div>
-                    </div>
-                `;
-            });
-
-            // Display Hard questions
-            const hardList = document.getElementById('hardList');
-            hardList.innerHTML = '';
-            generatedQuestions.hard.forEach((q, i) => {
-                hardList.innerHTML += `
-                    <div class="question-card">
-                        <div class="question-header">
-                            <span class="question-num">Q${i + 1}</span>
-                            <span class="marks">${q.marks} marks</span>
-                        </div>
-                        <h4 class="question-text">${q.question}</h4>
-                        <p class="question-type">Type: ${q.type}</p>
-                        <div class="context-box">
-                            <strong>Reference:</strong> ${q.context}
-                        </div>
-                    </div>
-                `;
-            });
-
-            // Generate full paper
-            generateFullPaper();
-        }
-
-        function generateFullPaper() {
-            let paper = "=".repeat(80) + "\n";
-            paper += "QUESTION PAPER\n";
-            paper += "=".repeat(80) + "\n\n";
-            
-            let totalMarks = 0;
-
-            for (let difficulty of ['easy', 'medium', 'hard']) {
-                if (generatedQuestions[difficulty].length > 0) {
-                    paper += "\n" + "=".repeat(80) + "\n";
-                    paper += `${difficulty.toUpperCase()} QUESTIONS\n`;
-                    paper += "=".repeat(80) + "\n\n";
-
-                    generatedQuestions[difficulty].forEach((q, i) => {
-                        paper += `Q${i + 1}. ${q.question} [${q.marks} marks]\n`;
-                        paper += `Type: ${q.type}\n`;
-                        paper += `\nReference Context:\n${q.context}\n\n`;
-                        paper += "-".repeat(80) + "\n\n";
-                        totalMarks += q.marks;
-                    });
-                }
-            }
-
-            paper += `\nTotal Marks: ${totalMarks}\n`;
-            paper += "=".repeat(80) + "\n";
-            
-            document.getElementById('fullPaper').value = paper;
-        }
-
-        function downloadPaper() {
-            const paper = document.getElementById('fullPaper').value;
-            const blob = new Blob([paper], { type: 'text/plain' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `question_paper_${currentFileName}.txt`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-        }
-
-        function showTab(tab) {
-            // Update tab buttons
-            document.querySelectorAll('.questions-tabs .tab-btn').forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
-
-            // Show selected tab
-            document.getElementById('easy-questions').style.display = 'none';
-            document.getElementById('medium-questions').style.display = 'none';
-            document.getElementById('hard-questions').style.display = 'none';
-            document.getElementById('full-questions').style.display = 'none';
-            
-            document.getElementById(`${tab}-questions`).style.display = 'block';
-        }
-
-        function resetPdfAnalyzer() {
-            pdfResults.style.display = 'none';
-            generateSection.style.display = 'none';
-            fileInfo.style.display = 'none';
-            uploadArea.style.display = 'block';
-            pdfInput.value = '';
-            pdfText = '';
-            currentFileName = '';
-            generatedQuestions = { easy: [], medium: [], hard: [] };
-            
-            // Reset progress
-            document.getElementById('progressFill').style.width = '0%';
-            
-            // Reset tabs
-            document.querySelectorAll('.questions-tabs .tab-btn').forEach(btn => btn.classList.remove('active'));
-            document.querySelector('.questions-tabs .tab-btn:first-child').classList.add('active');
-            document.getElementById('easy-questions').style.display = 'block';
-            document.getElementById('medium-questions').style.display = 'none';
-            document.getElementById('hard-questions').style.display = 'none';
-            document.getElementById('full-questions').style.display = 'none';
-        }
-
-        if (!localStorage.getItem('isLoggedIn')) {
-            window.location.href = 'login.html';
-        }
-    </script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
     <style>
+
         .settings-panel {
             max-width: 800px;
             margin: 0 auto 32px;
@@ -674,7 +157,11 @@
 
         .pdf-loading .progress-bar-fill {
             height: 100%;
-            background: linear-gradient(90deg, var(--accent), var(--secondary));
+            background: linear-gradient(
+                90deg,
+                var(--accent),
+                var(--secondary)
+            );
             border-radius: 50px;
             transition: width 0.3s ease;
         }
@@ -762,6 +249,7 @@
             border-radius: 8px;
             font-size: 14px;
             color: var(--text-light);
+            margin-bottom: 8px;
         }
 
         #fullPaper {
@@ -781,21 +269,644 @@
             margin-top: 16px;
         }
 
+        .detected-skills-section {
+            margin-top: 30px !important;
+            padding: 30px !important;
+            background: #ffffff !important;
+            border: 2px solid #6366f1 !important;
+            border-radius: 18px !important;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08) !important;
+        }
+
+        .skills-header h2 {
+            color: #312e81 !important;
+            font-size: 26px !important;
+            margin-bottom: 8px !important;
+        }
+
+        .skills-header p {
+            color: #64748b !important;
+        }
+
+        .detected-skills {
+            display: flex !important;
+            flex-wrap: wrap !important;
+            gap: 12px !important;
+            margin: 20px 0 30px !important;
+        }
+
+        .detected-skill-chip {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            padding: 12px 18px !important;
+            background: #dcfce7 !important;
+            color: #166534 !important;
+            border: 2px solid #22c55e !important;
+            border-radius: 50px !important;
+            font-weight: 700 !important;
+        }
+
+        .roadmap-header h2 {
+            color: #312e81 !important;
+        }
+
+        .roadmap-header p {
+            color: #64748b !important;
+        }
+
+        .roadmap-recommendations {
+            display: grid !important;
+            grid-template-columns:
+                repeat(auto-fit, minmax(280px, 1fr)) !important;
+            gap: 18px !important;
+        }
+
+        .roadmap-recommendation {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            gap: 20px !important;
+            padding: 22px !important;
+            background: #eef2ff !important;
+            border: 2px solid #818cf8 !important;
+            border-radius: 15px !important;
+        }
+
+        .roadmap-recommendation h3 {
+            color: #3730a3 !important;
+        }
+
+        .roadmap-recommendation p {
+            color: #475569 !important;
+        }
+
+        .start-roadmap-btn {
+            background: #4f46e5 !important;
+            color: #ffffff !important;
+            border: none !important;
+            border-radius: 9px !important;
+            padding: 11px 18px !important;
+            font-weight: 700 !important;
+            cursor: pointer !important;
+            white-space: nowrap !important;
+        }
+
+        .start-roadmap-btn:hover {
+            background: #3730a3 !important;
+        }
+
+        .skill-gap-section {
+            margin-top: 35px !important;
+            padding-top: 30px !important;
+            border-top: 2px solid #e2e8f0 !important;
+        }
+
+        .skill-gap-list {
+            display: grid !important;
+            grid-template-columns:
+                repeat(auto-fit, minmax(280px, 1fr)) !important;
+            gap: 18px !important;
+        }
+
+        .skill-gap-card {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            gap: 20px !important;
+            padding: 22px !important;
+            background: #fff7ed !important;
+            border: 2px solid #fb923c !important;
+            border-radius: 15px !important;
+        }
+
+        .skill-gap-card h3 {
+            color: #c2410c !important;
+        }
+
+        .skill-gap-card p {
+            color: #57534e !important;
+        }
+
+        .no-recommendations {
+            padding: 20px !important;
+            background: #ecfdf5 !important;
+            border: 2px solid #22c55e !important;
+            border-radius: 12px !important;
+            color: #166534 !important;
+            font-weight: 600 !important;
+        }
+
         @media (max-width: 768px) {
+
             .settings-grid {
                 grid-template-columns: 1fr;
             }
-            
+
             .total-stats {
                 flex-direction: column;
                 gap: 16px;
             }
-            
+
             .questions-tabs {
                 flex-direction: column;
             }
-        }
-    </style>
-</body>
-</html>
 
+            .roadmap-recommendation,
+            .skill-gap-card {
+                flex-direction: column !important;
+                align-items: flex-start !important;
+            }
+
+            .start-roadmap-btn {
+                width: 100% !important;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+    <nav class="navbar">
+
+        <div class="container">
+
+            <a href="../index.html" class="logo">
+                SkillSync
+            </a>
+
+            <div class="nav-links">
+
+                <a href="../index.html">
+                    Home
+                </a>
+
+                <a href="dashboard.html">
+                    Dashboard
+                </a>
+
+                <a href="quiz.html" class="btn-primary">
+                    Take Quiz
+                </a>
+
+            </div>
+
+            <button
+                class="hamburger"
+                aria-label="Menu"
+                onclick="toggleMenu()"
+            >
+
+                <span></span>
+                <span></span>
+                <span></span>
+
+            </button>
+
+        </div>
+
+    </nav>
+
+
+    <section class="pdf-analyzer-section">
+
+        <div class="container">
+
+            <h1 class="page-title">
+                PDF Question Paper Generator
+            </h1>
+
+
+            <div class="settings-panel">
+
+                <div class="settings-header">
+
+                    <h3>
+                        ⚙️ Question Configuration
+                    </h3>
+
+                </div>
+
+
+                <div class="settings-grid">
+
+                    <div class="setting-item">
+
+                        <label>
+                            Easy Questions
+                        </label>
+
+                        <input
+                            type="number"
+                            id="numEasy"
+                            min="1"
+                            max="15"
+                            value="5"
+                        >
+
+                        <span class="marks-badge">
+                            2 marks each
+                        </span>
+
+                    </div>
+
+
+                    <div class="setting-item">
+
+                        <label>
+                            Medium Questions
+                        </label>
+
+                        <input
+                            type="number"
+                            id="numMedium"
+                            min="1"
+                            max="15"
+                            value="5"
+                        >
+
+                        <span class="marks-badge">
+                            5 marks each
+                        </span>
+
+                    </div>
+
+
+                    <div class="setting-item">
+
+                        <label>
+                            Hard Questions
+                        </label>
+
+                        <input
+                            type="number"
+                            id="numHard"
+                            min="1"
+                            max="10"
+                            value="3"
+                        >
+
+                        <span class="marks-badge">
+                            10 marks each
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="total-stats">
+
+                    <div class="stat">
+
+                        <span class="stat-label">
+                            Total Questions
+                        </span>
+
+                        <span
+                            class="stat-value"
+                            id="totalQuestions"
+                        >
+                            13
+                        </span>
+
+                    </div>
+
+
+                    <div class="stat">
+
+                        <span class="stat-label">
+                            Total Marks
+                        </span>
+
+                        <span
+                            class="stat-value"
+                            id="totalMarks"
+                        >
+                            65
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div
+                class="pdf-upload-area"
+                id="uploadArea"
+            >
+
+                <div class="upload-icon">
+
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="64"
+                        height="64"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+
+                        <path
+                            d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+                        ></path>
+
+                        <polyline
+                            points="17 8 12 3 7 8"
+                        ></polyline>
+
+                        <line
+                            x1="12"
+                            y1="3"
+                            x2="12"
+                            y2="15"
+                        ></line>
+
+                    </svg>
+
+                </div>
+
+
+                <h3>
+                    Drop your PDF here
+                </h3>
+
+                <p>
+                    Upload any educational PDF document
+                    (textbook, notes, articles)
+                </p>
+
+
+                <input
+                    type="file"
+                    id="pdfInput"
+                    accept=".pdf"
+                    style="display: none;"
+                >
+
+
+                <button
+                    class="btn-primary"
+                    onclick="document.getElementById('pdfInput').click()"
+                >
+                    Select PDF
+                </button>
+
+
+                <p class="upload-hint">
+                    Supported format: PDF
+                </p>
+
+            </div>
+
+
+            <div
+                class="file-info"
+                id="fileInfo"
+                style="display: none;"
+            >
+
+                <div>
+
+                    <span
+                        class="file-name"
+                        id="fileName"
+                    >
+                        document.pdf
+                    </span>
+
+                    <span
+                        class="file-size"
+                        id="fileSize"
+                    >
+                        0 KB
+                    </span>
+
+                </div>
+
+
+                <button
+                    class="btn-secondary"
+                    onclick="resetPdfAnalyzer()"
+                >
+                    Change File
+                </button>
+
+            </div>
+
+
+            <div
+                class="generate-section"
+                id="generateSection"
+                style="display: none;"
+            >
+
+                <button
+                    class="btn-primary generate-btn"
+                    onclick="generateQuestions()"
+                >
+                    🎯 Generate Question Paper
+                </button>
+
+            </div>
+
+
+            <div
+                class="pdf-loading"
+                id="pdfLoading"
+                style="display: none;"
+            >
+
+                <div class="loading-spinner"></div>
+
+                <h3 id="loadingText">
+                    Processing PDF...
+                </h3>
+
+
+                <div class="progress-bar-container">
+
+                    <div
+                        class="progress-bar-fill"
+                        id="progressFill"
+                        style="width: 0%;"
+                    ></div>
+
+                </div>
+
+
+                <p id="progressStatus">
+                    Please wait while we analyze your document
+                </p>
+
+            </div>
+
+
+            <div
+                class="pdf-results"
+                id="pdfResults"
+                style="display: none;"
+            >
+
+                <div class="questions-tabs">
+
+                    <button
+                        class="tab-btn active"
+                        onclick="showTab('easy')"
+                    >
+                        📗 Easy
+                    </button>
+
+                    <button
+                        class="tab-btn"
+                        onclick="showTab('medium')"
+                    >
+                        📘 Medium
+                    </button>
+
+                    <button
+                        class="tab-btn"
+                        onclick="showTab('hard')"
+                    >
+                        📕 Hard
+                    </button>
+
+                    <button
+                        class="tab-btn"
+                        onclick="showTab('full')"
+                    >
+                        📄 Full Paper
+                    </button>
+
+                </div>
+
+
+                <div
+                    class="questions-container"
+                    id="easy-questions"
+                >
+
+                    <h3>
+                        Easy Questions (2 marks each)
+                    </h3>
+
+                    <div
+                        class="questions-list"
+                        id="easyList"
+                    ></div>
+
+                </div>
+
+
+                <div
+                    class="questions-container"
+                    id="medium-questions"
+                    style="display: none;"
+                >
+
+                    <h3>
+                        Medium Questions (5 marks each)
+                    </h3>
+
+                    <div
+                        class="questions-list"
+                        id="mediumList"
+                    ></div>
+
+                </div>
+
+
+                <div
+                    class="questions-container"
+                    id="hard-questions"
+                    style="display: none;"
+                >
+
+                    <h3>
+                        Hard Questions (10 marks each)
+                    </h3>
+
+                    <div
+                        class="questions-list"
+                        id="hardList"
+                    ></div>
+
+                </div>
+
+
+                <div
+                    class="questions-container"
+                    id="full-questions"
+                    style="display: none;"
+                >
+
+                    <h3>
+                        Full Question Paper
+                    </h3>
+
+                    <textarea
+                        id="fullPaper"
+                        readonly
+                    ></textarea>
+
+                    <button
+                        class="btn-primary download-btn"
+                        onclick="downloadPaper()"
+                    >
+                        📥 Download Question Paper
+                    </button>
+
+                </div>
+
+
+                <div class="results-actions">
+
+                    <button
+                        class="btn-secondary"
+                        onclick="resetPdfAnalyzer()"
+                    >
+                        Generate New Paper
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <footer class="footer">
+
+        <div class="container">
+
+            <div class="footer-bottom">
+
+                <p>
+                    &copy; 2024 SkillSync.
+                    All rights reserved.
+                </p>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+
+    <script src="../js/app.js"></script>
+
+    <script src="../js/pdf-analyzer.js"></script>
+
+</body>
+
+</html>
