@@ -20,32 +20,17 @@ document.addEventListener("DOMContentLoaded", () => {
     const numMedium = document.getElementById("numMedium");
     const numHard = document.getElementById("numHard");
 
-    const totalQuestions =
-        document.getElementById("totalQuestions");
+    const totalQuestions = document.getElementById("totalQuestions");
+    const totalMarks = document.getElementById("totalMarks");
 
-    const totalMarks =
-        document.getElementById("totalMarks");
+    const progressFill = document.getElementById("progressFill");
+    const progressStatus = document.getElementById("progressStatus");
+    const loadingText = document.getElementById("loadingText");
 
-    const progressFill =
-        document.getElementById("progressFill");
-
-    const progressStatus =
-        document.getElementById("progressStatus");
-
-    const loadingText =
-        document.getElementById("loadingText");
-
-    const easyList =
-        document.getElementById("easyList");
-
-    const mediumList =
-        document.getElementById("mediumList");
-
-    const hardList =
-        document.getElementById("hardList");
-
-    const fullPaper =
-        document.getElementById("fullPaper");
+    const easyList = document.getElementById("easyList");
+    const mediumList = document.getElementById("mediumList");
+    const hardList = document.getElementById("hardList");
+    const fullPaper = document.getElementById("fullPaper");
 
     let selectedFile = null;
     let pdfText = "";
@@ -232,23 +217,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function updateTotals() {
 
-        const easy =
-            Math.max(
-                0,
-                parseInt(numEasy?.value) || 0
-            );
+        const easy = Math.max(
+            0,
+            parseInt(numEasy?.value) || 0
+        );
 
-        const medium =
-            Math.max(
-                0,
-                parseInt(numMedium?.value) || 0
-            );
+        const medium = Math.max(
+            0,
+            parseInt(numMedium?.value) || 0
+        );
 
-        const hard =
-            Math.max(
-                0,
-                parseInt(numHard?.value) || 0
-            );
+        const hard = Math.max(
+            0,
+            parseInt(numHard?.value) || 0
+        );
 
         if (totalQuestions) {
             totalQuestions.textContent =
@@ -263,90 +245,55 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    numEasy?.addEventListener(
-        "input",
-        updateTotals
-    );
-
-    numMedium?.addEventListener(
-        "input",
-        updateTotals
-    );
-
-    numHard?.addEventListener(
-        "input",
-        updateTotals
-    );
+    numEasy?.addEventListener("input", updateTotals);
+    numMedium?.addEventListener("input", updateTotals);
+    numHard?.addEventListener("input", updateTotals);
 
     updateTotals();
 
-    pdfInput?.addEventListener(
-        "change",
-        event => {
+    pdfInput?.addEventListener("change", event => {
 
-            const file =
-                event.target.files?.[0];
+        const file = event.target.files?.[0];
 
-            if (file) {
-                handlePdfFile(file);
-            }
+        if (file) {
+            handlePdfFile(file);
         }
-    );
+    });
 
-    uploadArea?.addEventListener(
-        "dragover",
-        event => {
+    uploadArea?.addEventListener("dragover", event => {
 
-            event.preventDefault();
+        event.preventDefault();
 
-            uploadArea.classList.add(
-                "drag-over"
-            );
+        uploadArea.classList.add("drag-over");
+    });
+
+    uploadArea?.addEventListener("dragleave", () => {
+
+        uploadArea.classList.remove("drag-over");
+    });
+
+    uploadArea?.addEventListener("drop", event => {
+
+        event.preventDefault();
+
+        uploadArea.classList.remove("drag-over");
+
+        const file =
+            event.dataTransfer.files?.[0];
+
+        if (file) {
+            handlePdfFile(file);
         }
-    );
-
-    uploadArea?.addEventListener(
-        "dragleave",
-        () => {
-
-            uploadArea.classList.remove(
-                "drag-over"
-            );
-        }
-    );
-
-    uploadArea?.addEventListener(
-        "drop",
-        event => {
-
-            event.preventDefault();
-
-            uploadArea.classList.remove(
-                "drag-over"
-            );
-
-            const file =
-                event.dataTransfer.files?.[0];
-
-            if (file) {
-                handlePdfFile(file);
-            }
-        }
-    );
+    });
 
     function handlePdfFile(file) {
 
         if (
             file.type !== "application/pdf" &&
-            !file.name
-                .toLowerCase()
-                .endsWith(".pdf")
+            !file.name.toLowerCase().endsWith(".pdf")
         ) {
 
-            alert(
-                "Please upload a PDF file."
-            );
-
+            alert("Please upload a PDF file.");
             return;
         }
 
@@ -354,18 +301,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
         currentFileName =
             file.name
-                .replace(
-                    /\.pdf$/i,
-                    ""
-                )
-                .replace(
-                    /[^a-z0-9-_]+/gi,
-                    "_"
-                );
+                .replace(/\.pdf$/i, "")
+                .replace(/[^a-z0-9-_]+/gi, "_");
+
+        pdfText = "";
+        detectedSkills = [];
 
         if (fileName) {
-            fileName.textContent =
-                file.name;
+            fileName.textContent = file.name;
         }
 
         if (fileSize) {
@@ -374,27 +317,20 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (uploadArea) {
-            uploadArea.style.display =
-                "none";
+            uploadArea.style.display = "none";
         }
 
         if (fileInfo) {
-            fileInfo.style.display =
-                "flex";
+            fileInfo.style.display = "flex";
         }
 
         if (generateSection) {
-            generateSection.style.display =
-                "block";
+            generateSection.style.display = "block";
         }
 
         if (pdfResults) {
-            pdfResults.style.display =
-                "none";
+            pdfResults.style.display = "none";
         }
-
-        pdfText = "";
-        detectedSkills = [];
     }
 
     function formatFileSize(bytes) {
@@ -410,23 +346,19 @@ document.addEventListener("DOMContentLoaded", () => {
             "GB"
         ];
 
-        const index =
-            Math.min(
-                Math.floor(
-                    Math.log(bytes) /
-                    Math.log(1024)
-                ),
-                units.length - 1
-            );
+        const index = Math.min(
+            Math.floor(
+                Math.log(bytes) /
+                Math.log(1024)
+            ),
+            units.length - 1
+        );
 
         return (
             parseFloat(
                 (
                     bytes /
-                    Math.pow(
-                        1024,
-                        index
-                    )
+                    Math.pow(1024, index)
                 ).toFixed(2)
             ) +
             " " +
@@ -439,13 +371,11 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
 
             if (pdfLoading) {
-                pdfLoading.style.display =
-                    "block";
+                pdfLoading.style.display = "block";
             }
 
             if (generateSection) {
-                generateSection.style.display =
-                    "none";
+                generateSection.style.display = "none";
             }
 
             setLoading(
@@ -472,24 +402,16 @@ document.addEventListener("DOMContentLoaded", () => {
             ) {
 
                 const page =
-                    await pdf.getPage(
-                        pageNumber
-                    );
+                    await pdf.getPage(pageNumber);
 
                 const content =
                     await page.getTextContent();
 
                 let pageText =
                     content.items
-                        .map(
-                            item =>
-                                item.str || ""
-                        )
+                        .map(item => item.str || "")
                         .join(" ")
-                        .replace(
-                            /\s+/g,
-                            " "
-                        )
+                        .replace(/\s+/g, " ")
                         .trim();
 
                 if (pageText.length < 20) {
@@ -500,7 +422,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     ) {
 
                         throw new Error(
-                            "This PDF is scanned. OCR could not be loaded. Please check your internet connection."
+                            "This PDF is scanned. OCR could not be loaded."
                         );
                     }
 
@@ -515,14 +437,10 @@ document.addEventListener("DOMContentLoaded", () => {
                         });
 
                     const canvas =
-                        document.createElement(
-                            "canvas"
-                        );
+                        document.createElement("canvas");
 
                     const context =
-                        canvas.getContext(
-                            "2d"
-                        );
+                        canvas.getContext("2d");
 
                     canvas.width =
                         viewport.width;
@@ -531,10 +449,8 @@ document.addEventListener("DOMContentLoaded", () => {
                         viewport.height;
 
                     await page.render({
-                        canvasContext:
-                            context,
-                        viewport:
-                            viewport
+                        canvasContext: context,
+                        viewport: viewport
                     }).promise;
 
                     const result =
@@ -542,41 +458,35 @@ document.addEventListener("DOMContentLoaded", () => {
                             canvas,
                             "eng",
                             {
-                                logger:
-                                    message => {
+                                logger: message => {
 
-                                        if (
-                                            message.status ===
-                                            "recognizing text"
-                                        ) {
+                                    if (
+                                        message.status ===
+                                        "recognizing text"
+                                    ) {
 
-                                            const ocrProgress =
-                                                Math.round(
-                                                    message.progress *
-                                                    50
-                                                );
-
-                                            setLoading(
-                                                15 +
-                                                ocrProgress,
-                                                `Reading scanned page ${pageNumber}/${pdf.numPages}...`
+                                        const progress =
+                                            Math.round(
+                                                message.progress *
+                                                50
                                             );
-                                        }
+
+                                        setLoading(
+                                            15 + progress,
+                                            `Reading scanned page ${pageNumber}/${pdf.numPages}...`
+                                        );
                                     }
+                                }
                             }
                         );
 
                     pageText =
                         result.data.text
-                            .replace(
-                                /\s+/g,
-                                " "
-                            )
+                            .replace(/\s+/g, " ")
                             .trim();
                 }
 
-                pdfText +=
-                    pageText + "\n";
+                pdfText += pageText + "\n";
 
                 const progress =
                     20 +
@@ -593,8 +503,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 );
             }
 
-            pdfText =
-                cleanText(pdfText);
+            pdfText = cleanText(pdfText);
 
             if (!pdfText) {
 
@@ -606,7 +515,7 @@ document.addEventListener("DOMContentLoaded", () => {
             detectedSkills =
                 detectSkills(pdfText);
 
-            saveDetectedSkills();
+            await saveDetectedSkills();
 
             setLoading(
                 100,
@@ -616,13 +525,11 @@ document.addEventListener("DOMContentLoaded", () => {
             await wait(500);
 
             if (pdfLoading) {
-                pdfLoading.style.display =
-                    "none";
+                pdfLoading.style.display = "none";
             }
 
             if (generateSection) {
-                generateSection.style.display =
-                    "block";
+                generateSection.style.display = "block";
             }
 
         } catch (error) {
@@ -633,13 +540,11 @@ document.addEventListener("DOMContentLoaded", () => {
             );
 
             if (pdfLoading) {
-                pdfLoading.style.display =
-                    "none";
+                pdfLoading.style.display = "none";
             }
 
             if (generateSection) {
-                generateSection.style.display =
-                    "block";
+                generateSection.style.display = "block";
             }
 
             alert(
@@ -652,21 +557,12 @@ document.addEventListener("DOMContentLoaded", () => {
     function cleanText(text) {
 
         return text
-            .replace(
-                /\u00a0/g,
-                " "
-            )
-            .replace(
-                /\s+/g,
-                " "
-            )
+            .replace(/\u00a0/g, " ")
+            .replace(/\s+/g, " ")
             .trim();
     }
 
-    function setLoading(
-        percent,
-        status
-    ) {
+    function setLoading(percent, status) {
 
         if (progressFill) {
             progressFill.style.width =
@@ -688,13 +584,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function wait(ms) {
 
-        return new Promise(
-            resolve =>
-                setTimeout(
-                    resolve,
-                    ms
-                )
-        );
+        return new Promise(resolve => {
+            setTimeout(resolve, ms);
+        });
     }
 
     function detectSkills(text) {
@@ -713,10 +605,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const found = [];
 
-        Object.entries(
-            roadmapSkills
-        ).forEach(
-            ([key, skill]) => {
+        Object.entries(roadmapSkills)
+            .forEach(([key, skill]) => {
 
                 const matched =
                     skill.keywords.some(
@@ -737,29 +627,111 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (matched) {
 
                     found.push({
-                        key,
+                        key: key,
                         name: skill.name
                     });
                 }
-            }
-        );
+            });
 
         return found;
     }
 
-    function saveDetectedSkills() {
+    async function saveDetectedSkills() {
 
-        localStorage.setItem(
-            "detectedSkills",
-            JSON.stringify(
-                detectedSkills
-            )
-        );
+        try {
+
+            if (
+                !token ||
+                detectedSkills.length === 0
+            ) {
+                return;
+            }
+
+            const skills =
+                detectedSkills.map(
+                    skill => skill.name
+                );
+
+            const response =
+                await fetch(
+                    "http://localhost:5000/api/users/skills",
+                    {
+                        method: "PUT",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json",
+
+                            "Authorization":
+                                `Bearer ${token}`
+                        },
+
+                        body:
+                            JSON.stringify({
+                                skills: skills
+                            })
+                    }
+                );
+
+            if (!response.ok) {
+
+                const errorData =
+                    await response.json()
+                        .catch(() => ({}));
+
+                throw new Error(
+                    errorData.message ||
+                    "Failed to save detected skills"
+                );
+            }
+
+            const data =
+                await response.json();
+
+            console.log(
+                "Skills saved successfully:",
+                data.skills
+            );
+
+            detectedSkills =
+                (data.skills || []).map(
+                    skill => {
+
+                        const key =
+                            Object.keys(
+                                roadmapSkills
+                            ).find(
+                                roadmapKey =>
+                                    roadmapSkills[
+                                        roadmapKey
+                                    ].name.toLowerCase() ===
+                                    skill.toLowerCase()
+                            );
+
+                        return {
+                            key: key || "",
+                            name: skill
+                        };
+                    }
+                );
+
+            localStorage.setItem(
+                "detectedSkills",
+                JSON.stringify(
+                    detectedSkills
+                )
+            );
+
+        } catch (error) {
+
+            console.error(
+                "Error saving skills:",
+                error
+            );
+        }
     }
 
-    function getRecommendedSkills(
-        skills
-    ) {
+    function getRecommendedSkills(skills) {
 
         const recommendations = [];
 
@@ -783,11 +755,14 @@ document.addEventListener("DOMContentLoaded", () => {
                 });
             }
 
-            recommendations.push({
-                name: "TypeScript",
-                reason:
-                    "TypeScript improves JavaScript applications with type safety."
-            });
+            if (!hasSkill("TypeScript")) {
+
+                recommendations.push({
+                    name: "TypeScript",
+                    reason:
+                        "TypeScript improves JavaScript applications with type safety."
+                });
+            }
         }
 
         if (hasSkill("React")) {
@@ -900,29 +875,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const unique = [];
 
-        recommendations.forEach(
-            item => {
+        recommendations.forEach(item => {
 
-                if (
-                    !unique.some(
-                        existing =>
-                            existing.name
-                                .toLowerCase() ===
-                            item.name
-                                .toLowerCase()
-                    )
-                ) {
+            if (
+                !unique.some(
+                    existing =>
+                        existing.name.toLowerCase() ===
+                        item.name.toLowerCase()
+                )
+            ) {
 
-                    unique.push(item);
-                }
+                unique.push(item);
             }
-        );
+        });
 
         return unique.slice(0, 6);
     }
 
     window.generateQuestions =
-        async function () {
+        async function() {
 
             if (!selectedFile) {
 
@@ -1038,9 +1009,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             } catch (error) {
 
-                console.error(
-                    error
-                );
+                console.error(error);
 
                 if (pdfLoading) {
                     pdfLoading.style.display =
@@ -1059,16 +1028,11 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         };
 
-    function extractMeaningfulSentences(
-        text
-    ) {
+    function extractMeaningfulSentences(text) {
 
         const raw =
             text
-                .replace(
-                    /\s+/g,
-                    " "
-                )
+                .replace(/\s+/g, " ")
                 .split(
                     /(?<=[.!?])\s+/
                 );
@@ -1076,50 +1040,45 @@ document.addEventListener("DOMContentLoaded", () => {
         const results = [];
         const seen = new Set();
 
-        raw.forEach(
-            sentence => {
+        raw.forEach(sentence => {
 
-                sentence =
-                    sentence
-                        .trim()
-                        .replace(
-                            /^[•●▪◦\-–—\d.)]+\s*/,
-                            ""
-                        );
+            sentence =
+                sentence
+                    .trim()
+                    .replace(
+                        /^[•●▪◦\-–—\d.)]+\s*/,
+                        ""
+                    );
 
-                if (
-                    sentence.length < 35 ||
-                    sentence.length > 350
-                ) {
-                    return;
-                }
-
-                const words =
-                    sentence.split(/\s+/);
-
-                if (words.length < 7) {
-                    return;
-                }
-
-                const normalized =
-                    sentence
-                        .toLowerCase()
-                        .replace(
-                            /[^a-z0-9\s]/g,
-                            ""
-                        );
-
-                if (
-                    seen.has(normalized)
-                ) {
-                    return;
-                }
-
-                seen.add(normalized);
-
-                results.push(sentence);
+            if (
+                sentence.length < 35 ||
+                sentence.length > 350
+            ) {
+                return;
             }
-        );
+
+            const words =
+                sentence.split(/\s+/);
+
+            if (words.length < 7) {
+                return;
+            }
+
+            const normalized =
+                sentence
+                    .toLowerCase()
+                    .replace(
+                        /[^a-z0-9\s]/g,
+                        ""
+                    );
+
+            if (seen.has(normalized)) {
+                return;
+            }
+
+            seen.add(normalized);
+            results.push(sentence);
+        });
 
         return results;
     }
@@ -1135,174 +1094,126 @@ document.addEventListener("DOMContentLoaded", () => {
         const medium = [];
         const hard = [];
 
-        sentences.forEach(
-            sentence => {
+        sentences.forEach(sentence => {
 
-                const keywords =
-                    extractKeywords(
-                        sentence
-                    );
+            const keywords =
+                extractKeywords(sentence);
 
-                const answer =
-                    keywords[0] ||
-                    chooseAnswerWord(
-                        sentence
-                    );
+            const answer =
+                keywords[0] ||
+                chooseAnswerWord(sentence);
 
-                if (!answer) {
-                    return;
-                }
+            if (!answer) {
+                return;
+            }
+
+            easy.push({
+
+                question:
+                    createFillBlankQuestion(
+                        sentence,
+                        answer
+                    ),
+
+                answer: answer,
+                context: sentence,
+                marks: 2,
+                type:
+                    "Recall / Fill in the Blank"
+            });
+
+            if (keywords.length >= 2) {
 
                 easy.push({
 
                     question:
-                        createFillBlankQuestion(
-                            sentence,
-                            answer
-                        ),
+                        `What is meant by "${keywords[0]}" according to the provided material?`,
 
-                    answer,
-
-                    context:
-                        sentence,
-
+                    answer: sentence,
+                    context: sentence,
                     marks: 2,
-
                     type:
-                        "Recall / Fill in the Blank"
+                        "Definition / Recall"
                 });
+            }
 
-                if (
-                    keywords.length >= 2
-                ) {
+            medium.push({
 
-                    easy.push({
+                question:
+                    `Explain the concept described in the following material: "${shorten(
+                        sentence,
+                        150
+                    )}"`,
 
-                        question:
-                            `What is meant by "${keywords[0]}" according to the provided material?`,
+                answer: sentence,
+                context: sentence,
+                marks: 5,
+                type: "Explanation"
+            });
 
-                        answer:
-                            sentence,
-
-                        context:
-                            sentence,
-
-                        marks: 2,
-
-                        type:
-                            "Definition / Recall"
-                    });
-                }
+            if (keywords.length >= 2) {
 
                 medium.push({
 
                     question:
-                        `Explain the concept described in the following material: "${shorten(
-                            sentence,
-                            150
-                        )}"`,
+                        `How are "${keywords[0]}" and "${keywords[1]}" related according to the provided material?`,
 
-                    answer:
-                        sentence,
-
-                    context:
-                        sentence,
-
+                    answer: sentence,
+                    context: sentence,
                     marks: 5,
-
                     type:
-                        "Explanation"
+                        "Application / Relationship"
                 });
+            }
 
-                if (
-                    keywords.length >= 2
-                ) {
+            hard.push({
 
-                    medium.push({
+                question:
+                    `Analyze the idea presented in this material and explain its significance: "${shorten(
+                        sentence,
+                        180
+                    )}"`,
 
-                        question:
-                            `How are "${keywords[0]}" and "${keywords[1]}" related according to the provided material?`,
+                answer: sentence,
+                context: sentence,
+                marks: 10,
+                type:
+                    "Analysis / Evaluation"
+            });
 
-                        answer:
-                            sentence,
-
-                        context:
-                            sentence,
-
-                        marks: 5,
-
-                        type:
-                            "Application / Relationship"
-                    });
-                }
+            if (keywords.length >= 2) {
 
                 hard.push({
 
                     question:
-                        `Analyze the idea presented in this material and explain its significance: "${shorten(
-                            sentence,
-                            180
-                        )}"`,
+                        `Compare the roles or importance of "${keywords[0]}" and "${keywords[1]}" using the information in the PDF.`,
 
-                    answer:
-                        sentence,
-
-                    context:
-                        sentence,
-
+                    answer: sentence,
+                    context: sentence,
                     marks: 10,
-
                     type:
-                        "Analysis / Evaluation"
+                        "Comparison / Critical Thinking"
                 });
-
-                if (
-                    keywords.length >= 2
-                ) {
-
-                    hard.push({
-
-                        question:
-                            `Compare the roles or importance of "${keywords[0]}" and "${keywords[1]}" using the information in the PDF.`,
-
-                        answer:
-                            sentence,
-
-                        context:
-                            sentence,
-
-                        marks: 10,
-
-                        type:
-                            "Comparison / Critical Thinking"
-                    });
-                }
             }
-        );
+        });
 
         return {
 
             easy:
                 takeQuestions(
-                    removeDuplicateQuestions(
-                        easy
-                    ),
+                    removeDuplicateQuestions(easy),
                     easyCount
                 ),
 
             medium:
                 takeQuestions(
-                    removeDuplicateQuestions(
-                        medium
-                    ),
+                    removeDuplicateQuestions(medium),
                     mediumCount
                 ),
 
             hard:
                 takeQuestions(
-                    removeDuplicateQuestions(
-                        hard
-                    ),
+                    removeDuplicateQuestions(hard),
                     hardCount
                 )
         };
@@ -1325,13 +1236,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 "________"
             );
 
-        if (
-            replaced !== sentence
-        ) {
-
-            return (
-                `Fill in the blank: ${replaced}`
-            );
+        if (replaced !== sentence) {
+            return `Fill in the blank: ${replaced}`;
         }
 
         return (
@@ -1342,9 +1248,7 @@ document.addEventListener("DOMContentLoaded", () => {
         );
     }
 
-    function extractKeywords(
-        sentence
-    ) {
+    function extractKeywords(sentence) {
 
         const stopWords =
             new Set([
@@ -1435,37 +1339,33 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const result = [];
 
-        words.forEach(
-            word => {
+        words.forEach(word => {
 
-                if (
-                    word.length < 5 ||
-                    stopWords.has(
-                        word.toLowerCase()
-                    )
-                ) {
-                    return;
-                }
-
-                const exists =
-                    result.some(
-                        item =>
-                            item.toLowerCase() ===
-                            word.toLowerCase()
-                    );
-
-                if (!exists) {
-                    result.push(word);
-                }
+            if (
+                word.length < 5 ||
+                stopWords.has(
+                    word.toLowerCase()
+                )
+            ) {
+                return;
             }
-        );
+
+            const exists =
+                result.some(
+                    item =>
+                        item.toLowerCase() ===
+                        word.toLowerCase()
+                );
+
+            if (!exists) {
+                result.push(word);
+            }
+        });
 
         return result.slice(0, 5);
     }
 
-    function chooseAnswerWord(
-        sentence
-    ) {
+    function chooseAnswerWord(sentence) {
 
         const words =
             sentence
@@ -1521,32 +1421,21 @@ document.addEventListener("DOMContentLoaded", () => {
         );
     }
 
-    function shorten(
-        text,
-        maxLength
-    ) {
+    function shorten(text, maxLength) {
 
-        if (
-            text.length <=
-            maxLength
-        ) {
+        if (text.length <= maxLength) {
             return text;
         }
 
         return (
             text
-                .substring(
-                    0,
-                    maxLength
-                )
+                .substring(0, maxLength)
                 .trim() +
             "..."
         );
     }
 
-    function escapeRegExp(
-        value
-    ) {
+    function escapeRegExp(value) {
 
         return value.replace(
             /[.*+?^${}()|[\]\\]/g,
@@ -1557,13 +1446,11 @@ document.addEventListener("DOMContentLoaded", () => {
     function displayQuestions() {
 
         if (pdfLoading) {
-            pdfLoading.style.display =
-                "none";
+            pdfLoading.style.display = "none";
         }
 
         if (pdfResults) {
-            pdfResults.style.display =
-                "block";
+            pdfResults.style.display = "block";
         }
 
         renderQuestionList(
@@ -1621,9 +1508,7 @@ document.addEventListener("DOMContentLoaded", () => {
             (question, index) => {
 
                 const card =
-                    document.createElement(
-                        "div"
-                    );
+                    document.createElement("div");
 
                 card.className =
                     "question-card";
@@ -1680,9 +1565,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     </div>
                 `;
 
-                container.appendChild(
-                    card
-                );
+                container.appendChild(card);
             }
         );
     }
@@ -1690,9 +1573,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function escapeHtml(value) {
 
         const div =
-            document.createElement(
-                "div"
-            );
+            document.createElement("div");
 
         div.textContent =
             value || "";
@@ -1720,9 +1601,7 @@ document.addEventListener("DOMContentLoaded", () => {
             section.className =
                 "detected-skills-section";
 
-            pdfResults?.prepend(
-                section
-            );
+            pdfResults?.prepend(section);
         }
 
         const recommendedSkills =
@@ -1730,9 +1609,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 detectedSkills
             );
 
-        if (
-            detectedSkills.length === 0
-        ) {
+        if (!detectedSkills.length) {
 
             section.innerHTML = `
 
@@ -1754,68 +1631,62 @@ document.addEventListener("DOMContentLoaded", () => {
 
         let skillsHtml = "";
 
-        detectedSkills.forEach(
-            skill => {
+        detectedSkills.forEach(skill => {
 
-                skillsHtml += `
+            skillsHtml += `
 
-                    <div class="detected-skill-chip">
+                <div class="detected-skill-chip">
 
-                        <span>
-                            ✓
-                        </span>
+                    <span>
+                        ✓
+                    </span>
 
-                        ${escapeHtml(
-                            skill.name
-                        )}
+                    ${escapeHtml(
+                        skill.name
+                    )}
 
-                    </div>
-                `;
-            }
-        );
+                </div>
+            `;
+        });
 
         let roadmapHtml = "";
 
-        detectedSkills.forEach(
-            skill => {
+        detectedSkills.forEach(skill => {
 
-                roadmapHtml += `
+            roadmapHtml += `
 
-                    <div class="roadmap-recommendation">
+                <div class="roadmap-recommendation">
 
-                        <div>
+                    <div>
 
-                            <h3>
-                                ${escapeHtml(
-                                    skill.name
-                                )}
-                            </h3>
+                        <h3>
+                            ${escapeHtml(
+                                skill.name
+                            )}
+                        </h3>
 
-                            <p>
-                                Follow the ${escapeHtml(
-                                    skill.name
-                                )} roadmap to improve this skill.
-                            </p>
-
-                        </div>
-
-                        <button
-                            class="start-roadmap-btn"
-                            onclick="openRoadmap('${skill.key}')"
-                        >
-                            Start Roadmap
-                        </button>
+                        <p>
+                            Follow the ${escapeHtml(
+                                skill.name
+                            )} roadmap to improve this skill.
+                        </p>
 
                     </div>
-                `;
-            }
-        );
+
+                    <button
+                        class="start-roadmap-btn"
+                        onclick="openRoadmap('${skill.key}')"
+                    >
+                        Start Roadmap
+                    </button>
+
+                </div>
+            `;
+        });
 
         let recommendationsHtml = "";
 
-        if (
-            recommendedSkills.length === 0
-        ) {
+        if (!recommendedSkills.length) {
 
             recommendationsHtml = `
 
@@ -1833,40 +1704,38 @@ document.addEventListener("DOMContentLoaded", () => {
 
         } else {
 
-            recommendedSkills.forEach(
-                skill => {
+            recommendedSkills.forEach(skill => {
 
-                    recommendationsHtml += `
+                recommendationsHtml += `
 
-                        <div class="skill-gap-card">
+                    <div class="skill-gap-card">
 
-                            <div>
+                        <div>
 
-                                <h3>
-                                    ${escapeHtml(
-                                        skill.name
-                                    )}
-                                </h3>
+                            <h3>
+                                ${escapeHtml(
+                                    skill.name
+                                )}
+                            </h3>
 
-                                <p>
-                                    ${escapeHtml(
-                                        skill.reason
-                                    )}
-                                </p>
-
-                            </div>
-
-                            <button
-                                class="start-roadmap-btn"
-                                onclick="openRecommendedRoadmap('${skill.name}')"
-                            >
-                                Start Learning
-                            </button>
+                            <p>
+                                ${escapeHtml(
+                                    skill.reason
+                                )}
+                            </p>
 
                         </div>
-                    `;
-                }
-            );
+
+                        <button
+                            class="start-roadmap-btn"
+                            onclick="openRecommendedRoadmap('${skill.name}')"
+                        >
+                            Start Learning
+                        </button>
+
+                    </div>
+                `;
+            });
         }
 
         section.innerHTML = `
@@ -1884,9 +1753,7 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
 
             <div class="detected-skills">
-
                 ${skillsHtml}
-
             </div>
 
             <div class="roadmap-header">
@@ -1902,9 +1769,7 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
 
             <div class="roadmap-recommendations">
-
                 ${roadmapHtml}
-
             </div>
 
             <div class="skill-gap-section">
@@ -1923,9 +1788,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 </div>
 
                 <div class="skill-gap-list">
-
                     ${recommendationsHtml}
-
                 </div>
 
             </div>
@@ -1936,9 +1799,7 @@ document.addEventListener("DOMContentLoaded", () => {
         function(skillKey) {
 
             const skill =
-                roadmapSkills[
-                    skillKey
-                ];
+                roadmapSkills[skillKey];
 
             if (!skill) {
                 return;
@@ -2024,13 +1885,11 @@ document.addEventListener("DOMContentLoaded", () => {
             paper +=
                 "------------------------------------------------------------\n";
 
-            detectedSkills.forEach(
-                skill => {
+            detectedSkills.forEach(skill => {
 
-                    paper +=
-                        `✓ ${skill.name}\n`;
-                }
-            );
+                paper +=
+                    `✓ ${skill.name}\n`;
+            });
 
             paper += "\n";
         }
@@ -2038,25 +1897,19 @@ document.addEventListener("DOMContentLoaded", () => {
         const sections = [
 
             {
-                title:
-                    "EASY QUESTIONS",
-
+                title: "EASY QUESTIONS",
                 questions:
                     generatedQuestions.easy
             },
 
             {
-                title:
-                    "MEDIUM QUESTIONS",
-
+                title: "MEDIUM QUESTIONS",
                 questions:
                     generatedQuestions.medium
             },
 
             {
-                title:
-                    "HARD QUESTIONS",
-
+                title: "HARD QUESTIONS",
                 questions:
                     generatedQuestions.hard
             }
@@ -2064,55 +1917,50 @@ document.addEventListener("DOMContentLoaded", () => {
 
         let totalMarks = 0;
 
-        sections.forEach(
-            section => {
+        sections.forEach(section => {
 
-                if (
-                    !section.questions.length
-                ) {
-                    return;
-                }
-
-                paper +=
-                    "============================================================\n";
-
-                paper +=
-                    `${section.title}\n`;
-
-                paper +=
-                    "============================================================\n\n";
-
-                section.questions.forEach(
-                    (question, index) => {
-
-                        paper +=
-                            `Q${index + 1}. ${question.question}\n`;
-
-                        paper +=
-                            `Marks: ${question.marks}\n`;
-
-                        paper +=
-                            `Type: ${question.type}\n`;
-
-                        paper +=
-                            `Answer: ${question.answer}\n`;
-
-                        paper +=
-                            `Reference: ${question.context}\n\n`;
-
-                        totalMarks +=
-                            question.marks;
-                    }
-                );
+            if (!section.questions.length) {
+                return;
             }
-        );
+
+            paper +=
+                "============================================================\n";
+
+            paper +=
+                `${section.title}\n`;
+
+            paper +=
+                "============================================================\n\n";
+
+            section.questions.forEach(
+                (question, index) => {
+
+                    paper +=
+                        `Q${index + 1}. ${question.question}\n`;
+
+                    paper +=
+                        `Marks: ${question.marks}\n`;
+
+                    paper +=
+                        `Type: ${question.type}\n`;
+
+                    paper +=
+                        `Answer: ${question.answer}\n`;
+
+                    paper +=
+                        `Reference: ${question.context}\n\n`;
+
+                    totalMarks +=
+                        question.marks;
+                }
+            );
+        });
 
         paper +=
             `Total Marks: ${totalMarks}\n`;
 
         if (fullPaper) {
-            fullPaper.value =
-                paper;
+            fullPaper.value = paper;
         }
     }
 
@@ -2126,36 +1974,32 @@ document.addEventListener("DOMContentLoaded", () => {
                 "full"
             ];
 
-            tabs.forEach(
-                name => {
+            tabs.forEach(name => {
 
-                    const element =
-                        document.getElementById(
-                            `${name}-questions`
-                        );
+                const element =
+                    document.getElementById(
+                        `${name}-questions`
+                    );
 
-                    if (element) {
+                if (element) {
 
-                        element.style.display =
-                            name === tab
-                                ? "block"
-                                : "none";
-                    }
+                    element.style.display =
+                        name === tab
+                            ? "block"
+                            : "none";
                 }
-            );
+            });
 
             document
                 .querySelectorAll(
                     ".questions-tabs .tab-btn"
                 )
-                .forEach(
-                    button => {
+                .forEach(button => {
 
-                        button.classList.remove(
-                            "active"
-                        );
-                    }
-                );
+                    button.classList.remove(
+                        "active"
+                    );
+                });
 
             const index = {
                 easy: 0,
@@ -2169,15 +2013,11 @@ document.addEventListener("DOMContentLoaded", () => {
                     ".questions-tabs .tab-btn"
                 );
 
-            if (
-                buttons[index[tab]]
-            ) {
+            if (buttons[index[tab]]) {
 
                 buttons[
                     index[tab]
-                ].classList.add(
-                    "active"
-                );
+                ].classList.add("active");
             }
         };
 
@@ -2198,9 +2038,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const blob =
                 new Blob(
-                    [
-                        fullPaper.value
-                    ],
+                    [fullPaper.value],
                     {
                         type:
                             "text/plain"
@@ -2208,17 +2046,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 );
 
             const url =
-                URL.createObjectURL(
-                    blob
-                );
+                URL.createObjectURL(blob);
 
             const link =
-                document.createElement(
-                    "a"
-                );
+                document.createElement("a");
 
-            link.href =
-                url;
+            link.href = url;
 
             link.download =
                 `question_paper_${
@@ -2226,19 +2059,13 @@ document.addEventListener("DOMContentLoaded", () => {
                     "skillsync"
                 }.txt`;
 
-            document.body.appendChild(
-                link
-            );
+            document.body.appendChild(link);
 
             link.click();
 
-            document.body.removeChild(
-                link
-            );
+            document.body.removeChild(link);
 
-            URL.revokeObjectURL(
-                url
-            );
+            URL.revokeObjectURL(url);
         };
 
     window.resetPdfAnalyzer =
@@ -2264,28 +2091,23 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             if (pdfResults) {
-                pdfResults.style.display =
-                    "none";
+                pdfResults.style.display = "none";
             }
 
             if (generateSection) {
-                generateSection.style.display =
-                    "none";
+                generateSection.style.display = "none";
             }
 
             if (fileInfo) {
-                fileInfo.style.display =
-                    "none";
+                fileInfo.style.display = "none";
             }
 
             if (uploadArea) {
-                uploadArea.style.display =
-                    "block";
+                uploadArea.style.display = "block";
             }
 
             if (pdfLoading) {
-                pdfLoading.style.display =
-                    "none";
+                pdfLoading.style.display = "none";
             }
 
             if (easyList) {
@@ -2305,8 +2127,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             if (progressFill) {
-                progressFill.style.width =
-                    "0%";
+                progressFill.style.width = "0%";
             }
 
             if (progressStatus) {
@@ -2320,13 +2141,11 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
     if (pdfResults) {
-        pdfResults.style.display =
-            "none";
+        pdfResults.style.display = "none";
     }
 
     if (pdfLoading) {
-        pdfLoading.style.display =
-            "none";
+        pdfLoading.style.display = "none";
     }
 
 });

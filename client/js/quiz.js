@@ -1,7 +1,12 @@
-const urlParams = new URLSearchParams(window.location.search);
+
+const urlParams =
+    new URLSearchParams(
+        window.location.search
+    );
 
 const quizCategory =
-    urlParams.get("category") || "General";
+    urlParams.get("category") ||
+    "General";
 
 const API_URL =
     `http://localhost:5000/api/quiz?category=${quizCategory}`;
@@ -10,41 +15,62 @@ const ATTEMPT_API =
     "http://localhost:5000/api/attempts";
 
 
-console.log("Quiz Category:", quizCategory);
+console.log(
+    "Quiz Category:",
+    quizCategory
+);
 
 
 let questions = [];
+
 let currentQuestion = 0;
+
 let selectedAnswers = [];
+
 let timeLeft = 900;
+
 let timer;
 
 
 const question =
-    document.getElementById("question");
+    document.getElementById(
+        "question"
+    );
 
 const options =
-    document.getElementById("options");
+    document.getElementById(
+        "options"
+    );
 
 const questionCount =
-    document.getElementById("questionCount");
+    document.getElementById(
+        "questionCount"
+    );
 
 const progressBar =
-    document.getElementById("progressBar");
+    document.getElementById(
+        "progressBar"
+    );
 
 const timerElement =
-    document.getElementById("timer");
-
+    document.getElementById(
+        "timer"
+    );
 
 const prevBtn =
-    document.getElementById("prevBtn");
+    document.getElementById(
+        "prevBtn"
+    );
 
 const nextBtn =
-    document.getElementById("nextBtn");
+    document.getElementById(
+        "nextBtn"
+    );
 
 const submitBtn =
-    document.getElementById("submitBtn");
-
+    document.getElementById(
+        "submitBtn"
+    );
 
 
 window.onload = () => {
@@ -54,13 +80,14 @@ window.onload = () => {
 };
 
 
-
 async function loadQuiz() {
 
     try {
 
         const response =
-            await fetch(API_URL);
+            await fetch(
+                API_URL
+            );
 
 
         if (!response.ok) {
@@ -76,7 +103,9 @@ async function loadQuiz() {
             await response.json();
 
 
-        if (questions.length === 0) {
+        if (
+            questions.length === 0
+        ) {
 
             question.innerText =
                 "No Questions Available";
@@ -112,10 +141,11 @@ async function loadQuiz() {
 }
 
 
-
 function displayQuestion() {
 
-    if (questions.length === 0) {
+    if (
+        questions.length === 0
+    ) {
 
         question.innerText =
             "No Questions Found";
@@ -126,7 +156,9 @@ function displayQuestion() {
 
 
     const current =
-        questions[currentQuestion];
+        questions[
+            currentQuestion
+        ];
 
 
     question.innerText =
@@ -134,24 +166,38 @@ function displayQuestion() {
 
 
     questionCount.innerText =
-        `Question ${currentQuestion + 1} / ${questions.length}`;
+        `Question ${
+            currentQuestion + 1
+        } / ${
+            questions.length
+        }`;
 
 
     progressBar.style.width =
-        ((currentQuestion + 1) /
-            questions.length) *
+        (
+            (
+                currentQuestion + 1
+            ) /
+            questions.length
+        ) *
         100 +
         "%";
 
 
-    options.innerHTML = "";
+    options.innerHTML =
+        "";
 
 
     current.options.forEach(
-        (option, index) => {
+        (
+            option,
+            index
+        ) => {
 
             const div =
-                document.createElement("div");
+                document.createElement(
+                    "div"
+                );
 
 
             div.className =
@@ -187,7 +233,9 @@ function displayQuestion() {
             };
 
 
-            options.appendChild(div);
+            options.appendChild(
+                div
+            );
 
         }
     );
@@ -221,7 +269,6 @@ function displayQuestion() {
 }
 
 
-
 nextBtn.onclick = () => {
 
     if (
@@ -238,10 +285,11 @@ nextBtn.onclick = () => {
 };
 
 
-
 prevBtn.onclick = () => {
 
-    if (currentQuestion > 0) {
+    if (
+        currentQuestion > 0
+    ) {
 
         currentQuestion--;
 
@@ -252,45 +300,56 @@ prevBtn.onclick = () => {
 };
 
 
-
 function startTimer() {
 
     timer =
-        setInterval(() => {
+        setInterval(
+            () => {
 
-            timeLeft--;
-
-
-            const minutes =
-                Math.floor(
-                    timeLeft / 60
-                );
+                timeLeft--;
 
 
-            const seconds =
-                timeLeft % 60;
+                const minutes =
+                    Math.floor(
+                        timeLeft / 60
+                    );
 
 
-            timerElement.innerText =
-                `${minutes
-                    .toString()
-                    .padStart(2, "0")}:${seconds
-                    .toString()
-                    .padStart(2, "0")}`;
+                const seconds =
+                    timeLeft % 60;
 
 
-            if (timeLeft <= 0) {
+                timerElement.innerText =
+                    `${minutes
+                        .toString()
+                        .padStart(
+                            2,
+                            "0"
+                        )}:${seconds
+                        .toString()
+                        .padStart(
+                            2,
+                            "0"
+                        )}`;
 
-                clearInterval(timer);
 
-                submitQuiz();
+                if (
+                    timeLeft <= 0
+                ) {
 
-            }
+                    clearInterval(
+                        timer
+                    );
 
-        }, 1000);
+                    submitQuiz();
+
+                }
+
+            },
+            1000
+        );
 
 }
-
 
 
 submitBtn.onclick = () => {
@@ -300,10 +359,11 @@ submitBtn.onclick = () => {
 };
 
 
-
 async function submitQuiz() {
 
-    clearInterval(timer);
+    clearInterval(
+        timer
+    );
 
 
     let score = 0;
@@ -312,11 +372,19 @@ async function submitQuiz() {
     const review = [];
 
 
+    const skillStats = {};
+
+
     questions.forEach(
-        (quizQuestion, index) => {
+        (
+            quizQuestion,
+            index
+        ) => {
 
             const userIndex =
-                selectedAnswers[index];
+                selectedAnswers[
+                    index
+                ];
 
 
             const isCorrect =
@@ -331,30 +399,66 @@ async function submitQuiz() {
             }
 
 
+            const skill =
+                quizQuestion.skill ||
+                quizQuestion.category ||
+                "General";
+
+
+            if (
+                !skillStats[skill]
+            ) {
+
+                skillStats[skill] = {
+
+                    correct: 0,
+
+                    total: 0
+
+                };
+
+            }
+
+
+            skillStats[
+                skill
+            ].total++;
+
+
+            if (isCorrect) {
+
+                skillStats[
+                    skill
+                ].correct++;
+
+            }
+
+
             review.push({
 
                 question:
                     quizQuestion.question,
 
-
                 userAnswer:
 
                     userIndex !== null
-                        ? quizQuestion.options[
-                            userIndex
-                        ]
+                        ? quizQuestion
+                            .options[
+                                userIndex
+                            ]
                         : "Not Answered",
 
-
                 correctAnswer:
-                    quizQuestion.options[
-                        quizQuestion.answer
-                    ],
-
+                    quizQuestion
+                        .options[
+                            quizQuestion.answer
+                        ],
 
                 correct:
                     isCorrect,
 
+                skill:
+                    skill,
 
                 explanation:
                     quizQuestion.explanation ||
@@ -368,9 +472,57 @@ async function submitQuiz() {
 
     const percent =
         Math.round(
-            (score / questions.length) *
+            (
+                score /
+                questions.length
+            ) *
             100
         );
+
+
+    // ==========================================
+    // SKILL-WISE SCORES
+    // ==========================================
+
+    const skillScores = {};
+
+
+    Object.keys(
+        skillStats
+    ).forEach(
+        skill => {
+
+            const stats =
+                skillStats[
+                    skill
+                ];
+
+
+            skillScores[
+                skill
+            ] =
+                Math.round(
+                    (
+                        stats.correct /
+                        stats.total
+                    ) *
+                    100
+                );
+
+        }
+    );
+
+
+    console.log(
+        "Overall Score:",
+        percent
+    );
+
+
+    console.log(
+        "Skill Scores:",
+        skillScores
+    );
 
 
     const result = {
@@ -385,10 +537,14 @@ async function submitQuiz() {
             percent,
 
         time:
-            900 - timeLeft,
+            900 -
+            timeLeft,
 
         review:
-            review
+            review,
+
+        skillScores:
+            skillScores
 
     };
 
@@ -409,24 +565,25 @@ async function submitQuiz() {
     );
 
 
-    await saveAttempt(result);
+    await saveAttempt(
+        result
+    );
 
 }
 
 
-
-async function saveAttempt(result) {
+async function saveAttempt(
+    result
+) {
 
     try {
 
-        // Get logged-in user's JWT
         const token =
             localStorage.getItem(
                 "token"
             );
 
 
-        // Make sure user is logged in
         if (!token) {
 
             alert(
@@ -446,66 +603,76 @@ async function saveAttempt(result) {
                 ATTEMPT_API,
                 {
 
-                    method: "POST",
+                    method:
+                        "POST",
 
                     headers: {
 
                         "Content-Type":
                             "application/json",
 
-                        // IMPORTANT:
-                        // Send JWT to backend
                         "Authorization":
                             `Bearer ${token}`
 
                     },
 
-                    body: JSON.stringify({
+                    body:
+                        JSON.stringify({
 
-                        score:
-                            result.score,
+                            score:
+                                result.score,
 
-                        total:
-                            result.total,
+                            total:
+                                result.total,
 
-                        percent:
-                            result.percent,
+                            percent:
+                                result.percent,
 
-                        time:
-                            result.time,
+                            time:
+                                result.time,
 
-                        category:
-                            quizCategory,
+                            category:
+                                quizCategory,
 
-                        review:
-                            result.review
+                            review:
+                                result.review,
 
-                    })
+                            skillScores:
+                                result.skillScores
+
+                        })
 
                 }
             );
 
 
-        if (!response.ok) {
+        if (
+            !response.ok
+        ) {
 
             if (
-                response.status === 401
+                response.status ===
+                401
             ) {
 
                 alert(
                     "Your session has expired. Please login again."
                 );
 
+
                 localStorage.removeItem(
                     "token"
                 );
+
 
                 localStorage.removeItem(
                     "isLoggedIn"
                 );
 
+
                 window.location.href =
                     "login.html";
+
 
                 return;
 

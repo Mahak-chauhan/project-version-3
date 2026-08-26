@@ -20,8 +20,17 @@ const quizSchema = new mongoose.Schema({
     category: {
         type: String,
         required: true
+    },
+
+    skill: {
+        type: String,
+        required: true,
+        trim: true
     }
 
 });
 
-module.exports = mongoose.model("Quiz", quizSchema);
+module.exports = mongoose.model(
+    "Quiz",
+    quizSchema
+);

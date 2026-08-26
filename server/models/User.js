@@ -21,6 +21,22 @@ const userSchema = new mongoose.Schema(
       required: true,
       minlength: 6,
     },
+
+    skills: [
+      {
+        name: {
+          type: String,
+          required: true,
+        },
+
+        progress: {
+          type: Number,
+          default: 0,
+          min: 0,
+          max: 100,
+        },
+      },
+    ],
   },
   {
     timestamps: true,
