@@ -24,7 +24,7 @@
 
     <link
         rel="preconnect"
-        href="https://fonts.gstatic.com"
+        href="https://fonts.googleapis.com"
         crossorigin
     >
 
@@ -63,7 +63,7 @@
         <nav class="sidebar-nav">
 
 
-            <!-- Dashboard -->
+            <!-- DASHBOARD -->
 
             <a
                 href="dashboard.html"
@@ -117,7 +117,7 @@
             </a>
 
 
-            <!-- Take Quiz -->
+            <!-- TAKE QUIZ -->
 
             <a
                 href="quiz-selection.html"
@@ -153,7 +153,7 @@
             </a>
 
 
-            <!-- Roadmap -->
+            <!-- ROADMAP -->
 
             <a
                 href="roadmap.html"
@@ -183,7 +183,7 @@
             </a>
 
 
-            <!-- PDF Analyzer -->
+            <!-- PDF ANALYZER -->
 
             <a
                 href="pdf-analyzer.html"
@@ -231,7 +231,7 @@
             </a>
 
 
-            <!-- Settings -->
+            <!-- SETTINGS -->
 
             <a
                 href="settings.html"
@@ -266,13 +266,10 @@
 
             </a>
 
-
         </nav>
 
 
-        <!-- ==========================================
-             USER FOOTER
-             ========================================== -->
+        <!-- SIDEBAR FOOTER -->
 
         <div class="sidebar-footer">
 
@@ -399,11 +396,10 @@
 
         <div class="dashboard-content">
 
-
             <div class="settings-page">
 
 
-                <!-- PAGE INTRO -->
+                <!-- INTRO -->
 
                 <div class="settings-intro">
 
@@ -420,7 +416,9 @@
 
 
 
-                <!-- PROFILE CARD -->
+                <!-- ==========================================
+                     PROFILE INFORMATION
+                     ========================================== -->
 
                 <div class="settings-card">
 
@@ -453,11 +451,16 @@
 
                         <div>
 
-                            <h3 id="settingsDisplayName">
+                            <h3
+                                id="settingsDisplayName"
+                            >
                                 User
                             </h3>
 
-                            <p id="settingsDisplayEmail">
+
+                            <p
+                                id="settingsDisplayEmail"
+                            >
                                 user@example.com
                             </p>
 
@@ -524,7 +527,9 @@
 
 
 
-                <!-- ACCOUNT INFORMATION -->
+                <!-- ==========================================
+                     ACCOUNT INFORMATION
+                     ========================================== -->
 
                 <div class="settings-card">
 
@@ -594,7 +599,9 @@
 
 
 
-                <!-- SECURITY -->
+                <!-- ==========================================
+                     CHANGE PASSWORD
+                     ========================================== -->
 
                 <div class="settings-card">
 
@@ -603,11 +610,12 @@
                         <div>
 
                             <h3>
-                                Security
+                                Change Password
                             </h3>
 
                             <p>
-                                Manage your account security.
+                                Update your password to keep
+                                your account secure.
                             </p>
 
                         </div>
@@ -615,43 +623,102 @@
                     </div>
 
 
-                    <div class="security-row">
+                    <form
+                        id="passwordForm"
+                        class="settings-form"
+                    >
 
-                        <div>
 
-                            <strong>
-                                Password
-                            </strong>
+                        <!-- CURRENT PASSWORD -->
 
-                            <p>
-                                Keep your account secure
-                                with a strong password.
-                            </p>
+                        <div class="form-group">
+
+                            <label for="currentPassword">
+                                Current Password
+                            </label>
+
+                            <input
+                                type="password"
+                                id="currentPassword"
+                                name="currentPassword"
+                                placeholder="Enter your current password"
+                                required
+                            >
 
                         </div>
 
 
+
+                        <!-- NEW PASSWORD -->
+
+                        <div class="form-group">
+
+                            <label for="newPassword">
+                                New Password
+                            </label>
+
+                            <input
+                                type="password"
+                                id="newPassword"
+                                name="newPassword"
+                                placeholder="Enter your new password"
+                                minlength="6"
+                                required
+                            >
+
+                        </div>
+
+
+
+                        <!-- CONFIRM PASSWORD -->
+
+                        <div class="form-group">
+
+                            <label for="confirmPassword">
+                                Confirm New Password
+                            </label>
+
+                            <input
+                                type="password"
+                                id="confirmPassword"
+                                name="confirmPassword"
+                                placeholder="Confirm your new password"
+                                minlength="6"
+                                required
+                            >
+
+                        </div>
+
+
+
+                        <!-- PASSWORD BUTTON -->
+
                         <button
-                            type="button"
-                            class="secondary-settings-btn"
-                            onclick="showPasswordMessage()"
+                            type="submit"
+                            class="settings-btn"
                         >
                             Change Password
                         </button>
 
-                    </div>
 
 
-                    <p
-                        id="passwordMessage"
-                        class="settings-message"
-                    ></p>
+                        <!-- PASSWORD MESSAGE -->
+
+                        <p
+                            id="passwordMessage"
+                            class="settings-message"
+                        ></p>
+
+
+                    </form>
 
                 </div>
 
 
 
-                <!-- LOGOUT -->
+                <!-- ==========================================
+                     LOGOUT
+                     ========================================== -->
 
                 <div class="settings-card danger-card">
 

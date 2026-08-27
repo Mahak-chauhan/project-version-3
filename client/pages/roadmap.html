@@ -1,130 +1,528 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
     <title>Learning Roadmap - SkillSync</title>
-    <link rel="stylesheet" href="../css/style.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <link
+        rel="stylesheet"
+        href="../css/style.css"
+    >
+
+    <link
+        rel="preconnect"
+        href="https://fonts.googleapis.com"
+    >
+
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
 </head>
+
+
 <body>
-    <!-- Navigation -->
+
+
+    <!-- ==========================================
+         NAVIGATION
+         ========================================== -->
+
     <nav class="navbar">
+
         <div class="container">
-            <a href="index.html" class="logo">SkillSync</a>
+
+
+            <!-- LOGO -->
+
+            <a
+                href="../index.html"
+                class="logo"
+            >
+                SkillSync
+            </a>
+
+
             <div class="nav-links">
-                <a href="index.html">Home</a>
-                <a href="dashboard.html">Dashboard</a>
-                <a href="quiz.html" class="btn-primary">Take Quiz</a>
+
+
+                <!-- HOME -->
+
+                <a href="../index.html">
+                    Home
+                </a>
+
+
+                <!-- DASHBOARD -->
+
+                <a href="dashboard.html">
+                    Dashboard
+                </a>
+
+
+                <!-- TAKE QUIZ -->
+
+                <a
+                    href="quiz-selection.html"
+                    class="btn-primary"
+                >
+                    Take Quiz
+                </a>
+
+
             </div>
-            <button class="hamburger" aria-label="Menu" onclick="toggleMenu()">
+
+
+            <!-- MOBILE MENU -->
+
+            <button
+                class="hamburger"
+                aria-label="Menu"
+                onclick="toggleMenu()"
+            >
+
                 <span></span>
                 <span></span>
                 <span></span>
+
             </button>
+
+
         </div>
+
     </nav>
 
-    <!-- Roadmap Section -->
-    <section class="roadmap-section" id="roadmap-page">
+
+
+    <!-- ==========================================
+         ROADMAP SECTION
+         ========================================== -->
+
+    <section
+        class="roadmap-section"
+        id="roadmap-page"
+    >
+
         <div class="container">
-            <h1 class="page-title">Your Learning Roadmap</h1>
-            <p class="page-subtitle">Select a skill to generate your personalized learning path</p>
 
-            <!-- Skill Selection -->
+
+            <h1 class="page-title">
+                Your Learning Roadmap
+            </h1>
+
+
+            <p class="page-subtitle">
+                Select a skill to generate your personalized learning path
+            </p>
+
+
+
+            <!-- ==========================================
+                 SKILL SELECTION
+                 ========================================== -->
+
             <div class="skill-selector">
+
                 <div class="selector-row">
+
+
+                    <!-- CATEGORY -->
+
                     <div class="selector-group">
-                        <label for="categorySelect">Choose Category</label>
-                        <select id="categorySelect" class="selector-select">
-                            <option value="">Select a category...</option>
+
+                        <label for="categorySelect">
+                            Choose Category
+                        </label>
+
+
+                        <select
+                            id="categorySelect"
+                            class="selector-select"
+                        >
+
+                            <option value="">
+                                Select a category...
+                            </option>
+
                         </select>
+
                     </div>
+
+
+
+                    <!-- SKILL -->
+
                     <div class="selector-group">
-                        <label for="skillSelect">Choose Skill</label>
-                        <select id="skillSelect" class="selector-select" disabled>
-                            <option value="">Select a skill...</option>
+
+                        <label for="skillSelect">
+                            Choose Skill
+                        </label>
+
+
+                        <select
+                            id="skillSelect"
+                            class="selector-select"
+                            disabled
+                        >
+
+                            <option value="">
+                                Select a skill...
+                            </option>
+
                         </select>
+
                     </div>
-                    <button id="generateBtn" class="btn-primary generate-btn" disabled>
+
+
+
+                    <!-- GENERATE ROADMAP -->
+
+                    <button
+                        id="generateBtn"
+                        class="btn-primary generate-btn"
+                        disabled
+                    >
+
                         🚀 Generate Roadmap
+
                     </button>
+
+
                 </div>
+
             </div>
 
-            <!-- Roadmap Content (Dynamic) -->
-            <div id="roadmapContent" class="roadmap-content" style="display: none;">
+
+
+            <!-- ==========================================
+                 ROADMAP CONTENT
+                 ========================================== -->
+
+            <div
+                id="roadmapContent"
+                class="roadmap-content"
+                style="display: none;"
+            >
+
                 <!-- Content will be generated dynamically -->
+
             </div>
 
-            <!-- Quick Access Cards (Before Selection) -->
-            <div class="quick-access" id="quickAccess">
-                <h2 class="section-title">Browse by Category</h2>
-                <div class="category-cards" id="categoryCards">
-                    <div class="category-card" data-category="Programming Languages">
-                        <div class="category-icon">💻</div>
-                        <h3>Programming Languages</h3>
-                        <p>Master popular programming languages like JavaScript, Python, TypeScript, Go, and Rust</p>
-                        <span class="skill-count">12 Skills</span>
+
+
+            <!-- ==========================================
+                 QUICK ACCESS
+                 ========================================== -->
+
+            <div
+                class="quick-access"
+                id="quickAccess"
+            >
+
+                <h2 class="section-title">
+                    Browse by Category
+                </h2>
+
+
+                <div
+                    class="category-cards"
+                    id="categoryCards"
+                >
+
+
+                    <!-- PROGRAMMING LANGUAGES -->
+
+                    <div
+                        class="category-card"
+                        data-category="Programming Languages"
+                    >
+
+                        <div class="category-icon">
+                            💻
+                        </div>
+
+
+                        <h3>
+                            Programming Languages
+                        </h3>
+
+
+                        <p>
+                            Master popular programming languages like JavaScript, Python, TypeScript, Go, and Rust
+                        </p>
+
+
+                        <span class="skill-count">
+                            12 Skills
+                        </span>
+
                     </div>
-                    <div class="category-card" data-category="Frameworks & Libraries">
-                        <div class="category-icon">⚛️</div>
-                        <h3>Frameworks & Libraries</h3>
-                        <p>Learn powerful frameworks like React, Django, Angular, and Vue.js</p>
-                        <span class="skill-count">10 Skills</span>
+
+
+
+                    <!-- FRAMEWORKS -->
+
+                    <div
+                        class="category-card"
+                        data-category="Frameworks & Libraries"
+                    >
+
+                        <div class="category-icon">
+                            ⚛️
+                        </div>
+
+
+                        <h3>
+                            Frameworks & Libraries
+                        </h3>
+
+
+                        <p>
+                            Learn powerful frameworks like React, Django, Angular, and Vue.js
+                        </p>
+
+
+                        <span class="skill-count">
+                            10 Skills
+                        </span>
+
                     </div>
-                    <div class="category-card" data-category="Web Development">
-                        <div class="category-icon">🌐</div>
-                        <h3>Web Development</h3>
-                        <p>Become a Frontend or Full Stack Developer</p>
-                        <span class="skill-count">3 Skills</span>
+
+
+
+                    <!-- WEB DEVELOPMENT -->
+
+                    <div
+                        class="category-card"
+                        data-category="Web Development"
+                    >
+
+                        <div class="category-icon">
+                            🌐
+                        </div>
+
+
+                        <h3>
+                            Web Development
+                        </h3>
+
+
+                        <p>
+                            Become a Frontend or Full Stack Developer
+                        </p>
+
+
+                        <span class="skill-count">
+                            3 Skills
+                        </span>
+
                     </div>
-                    <div class="category-card" data-category="Data Science & AI">
-                        <div class="category-icon">🤖</div>
-                        <h3>Data Science & AI</h3>
-                        <p>Dive into Machine Learning and Data Science</p>
-                        <span class="skill-count">5 Skills</span>
+
+
+
+                    <!-- DATA SCIENCE & AI -->
+
+                    <div
+                        class="category-card"
+                        data-category="Data Science & AI"
+                    >
+
+                        <div class="category-icon">
+                            🤖
+                        </div>
+
+
+                        <h3>
+                            Data Science & AI
+                        </h3>
+
+
+                        <p>
+                            Dive into Machine Learning and Data Science
+                        </p>
+
+
+                        <span class="skill-count">
+                            5 Skills
+                        </span>
+
                     </div>
-                    <div class="category-card" data-category="DevOps & Cloud">
-                        <div class="category-icon">☁️</div>
-                        <h3>DevOps & Cloud</h3>
-                        <p>Master cloud platforms and DevOps practices</p>
-                        <span class="skill-count">6 Skills</span>
+
+
+
+                    <!-- DEVOPS -->
+
+                    <div
+                        class="category-card"
+                        data-category="DevOps & Cloud"
+                    >
+
+                        <div class="category-icon">
+                            ☁️
+                        </div>
+
+
+                        <h3>
+                            DevOps & Cloud
+                        </h3>
+
+
+                        <p>
+                            Master cloud platforms and DevOps practices
+                        </p>
+
+
+                        <span class="skill-count">
+                            6 Skills
+                        </span>
+
                     </div>
-                    <div class="category-card" data-category="Mobile Development">
-                        <div class="category-icon">📱</div>
-                        <h3>Mobile Development</h3>
-                        <p>Build cross-platform mobile apps with React Native</p>
-                        <span class="skill-count">4 Skills</span>
+
+
+
+                    <!-- MOBILE DEVELOPMENT -->
+
+                    <div
+                        class="category-card"
+                        data-category="Mobile Development"
+                    >
+
+                        <div class="category-icon">
+                            📱
+                        </div>
+
+
+                        <h3>
+                            Mobile Development
+                        </h3>
+
+
+                        <p>
+                            Build cross-platform mobile apps with React Native
+                        </p>
+
+
+                        <span class="skill-count">
+                            4 Skills
+                        </span>
+
                     </div>
-                    <div class="category-card" data-category="Specialized Skills">
-                        <div class="category-icon">🎯</div>
-                        <h3>Specialized Skills</h3>
-                        <p>Learn System Design and Blockchain development</p>
-                        <span class="skill-count">6 Skills</span>
+
+
+
+                    <!-- SPECIALIZED SKILLS -->
+
+                    <div
+                        class="category-card"
+                        data-category="Specialized Skills"
+                    >
+
+                        <div class="category-icon">
+                            🎯
+                        </div>
+
+
+                        <h3>
+                            Specialized Skills
+                        </h3>
+
+
+                        <p>
+                            Learn System Design and Blockchain development
+                        </p>
+
+
+                        <span class="skill-count">
+                            6 Skills
+                        </span>
+
                     </div>
-                    <div class="category-card" data-category="Databases">
-                        <div class="category-icon">🗄️</div>
-                        <h3>Databases</h3>
-                        <p>Master database design and management</p>
-                        <span class="skill-count">3 Skills</span>
+
+
+
+                    <!-- DATABASES -->
+
+                    <div
+                        class="category-card"
+                        data-category="Databases"
+                    >
+
+                        <div class="category-icon">
+                            🗄️
+                        </div>
+
+
+                        <h3>
+                            Databases
+                        </h3>
+
+
+                        <p>
+                            Master database design and management
+                        </p>
+
+
+                        <span class="skill-count">
+                            3 Skills
+                        </span>
+
                     </div>
+
+
                 </div>
+
             </div>
+
         </div>
+
     </section>
 
-    <!-- Footer -->
+
+
+    <!-- ==========================================
+         FOOTER
+         ========================================== -->
+
     <footer class="footer">
+
         <div class="container">
+
             <div class="footer-bottom">
-                <p>&copy; 2024 SkillSync. All rights reserved.</p>
+
+                <p>
+                    &copy; 2024 SkillSync. All rights reserved.
+                </p>
+
             </div>
+
         </div>
+
     </footer>
 
+
+
+    <!-- ==========================================
+         JAVASCRIPT
+         ========================================== -->
+
     <script src="../js/roadmap.js"></script>
+
+
 </body>
+
 </html>
